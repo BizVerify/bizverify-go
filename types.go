@@ -113,6 +113,13 @@ type VerifyParams struct {
 	WebhookURL        string `json:"webhook_url,omitempty"`
 }
 
+// VerificationReason explains why full verification was unavailable.
+// Present on VerifyResponse only when FullVerificationAvailable is false.
+type VerificationReason struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type VerifyResponse struct {
 	Status         string          `json:"status"`
 	Data           json.RawMessage `json:"data,omitempty"`
@@ -120,6 +127,14 @@ type VerifyResponse struct {
 	EntityID       *string         `json:"entity_id,omitempty"`
 	Cached         bool            `json:"cached"`
 	CreditsCharged int             `json:"credits_charged"`
+	// VerificationLevel is the tier actually performed for this request.
+	// One of "quick" (VerificationLevelQuick) or "deep" (VerificationLevelDeep).
+	VerificationLevel string `json:"verification_level"`
+	// FullVerificationAvailable reports whether the deep tier is available for
+	// this jurisdiction.
+	FullVerificationAvailable bool `json:"full_verification_available"`
+	// Reason is present when full verification is unavailable.
+	Reason *VerificationReason `json:"reason,omitempty"`
 }
 
 type JobStatusResponse struct {
@@ -155,9 +170,14 @@ type Entity struct {
 	RegisteredAgent      *RegisteredAgent `json:"registered_agent"`
 	Officers             []Officer        `json:"officers"`
 	PrincipalAddress     *Address         `json:"principal_address"`
-	FilingHistorySummary []FilingSummary   `json:"filing_history_summary"`
-	CreatedAt            string           `json:"created_at"`
-	UpdatedAt            string           `json:"updated_at"`
+	FilingHistorySummary []FilingSummary  `json:"filing_history_summary"`
+	// LastVerifiedAt is the timestamp of the most recent verification of this
+	// entity. Cache-only; absent on freshly verified entities.
+	LastVerifiedAt *string `json:"last_verified_at,omitempty"`
+	// Snapshots is the count of recorded snapshots for this entity. Cache-only.
+	Snapshots *int   `json:"snapshots,omitempty"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
 }
 
 type HistoryParams struct {
@@ -288,10 +308,10 @@ type DataExportJob struct {
 
 type DataExport struct {
 	Profile            DataExportProfile       `json:"profile"`
-	APIKeys            []DataExportApiKey       `json:"api_keys"`
-	CreditTransactions []DataExportTransaction  `json:"credit_transactions"`
-	VerificationJobs   []DataExportJob          `json:"verification_jobs"`
-	UsageStats         []UsageEntry             `json:"usage_stats"`
+	APIKeys            []DataExportApiKey      `json:"api_keys"`
+	CreditTransactions []DataExportTransaction `json:"credit_transactions"`
+	VerificationJobs   []DataExportJob         `json:"verification_jobs"`
+	UsageStats         []UsageEntry            `json:"usage_stats"`
 }
 
 type CreateKeyResponse struct {
