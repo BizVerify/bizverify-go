@@ -95,8 +95,11 @@ type JurisdictionCapabilities struct {
 
 // JurisdictionInfo is one entry of GET /v1/jurisdictions.
 type JurisdictionInfo struct {
-	Code         string                   `json:"code"`
-	Name         string                   `json:"name"`
+	Code string `json:"code"`
+	Name string `json:"name"`
+	// Active reports whether the jurisdiction is currently available for
+	// verification. The list also includes registered but inactive ones.
+	Active       bool                     `json:"active"`
 	Capabilities JurisdictionCapabilities `json:"capabilities"`
 }
 
@@ -131,6 +134,37 @@ type VerifyParams struct {
 type VerificationReason struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+// VerificationData is the result object carried in `data` by a verify
+// response, a completed job status, and a VerificationResult. A quick result
+// fills Exists, Status, GoodStanding, EntityName and Jurisdiction; a deep
+// result also fills the remaining fields.
+type VerificationData struct {
+	Exists               bool             `json:"exists"`
+	Status               string           `json:"status"`
+	GoodStanding         *bool            `json:"good_standing"`
+	EntityName           string           `json:"entity_name"`
+	Jurisdiction         string           `json:"jurisdiction"`
+	EntityType           *string          `json:"entity_type,omitempty"`
+	FormationDate        *string          `json:"formation_date,omitempty"`
+	JurisdictionID       *string          `json:"jurisdiction_id,omitempty"`
+	RegisteredAgent      *RegisteredAgent `json:"registered_agent,omitempty"`
+	Officers             []Officer        `json:"officers,omitempty"`
+	PrincipalAddress     *Address         `json:"principal_address,omitempty"`
+	FilingHistorySummary []FilingSummary  `json:"filing_history_summary,omitempty"`
+}
+
+// decodeVerificationData decodes a raw `data` payload; nil when absent.
+func decodeVerificationData(raw json.RawMessage) (*VerificationData, error) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil, nil
+	}
+	var d VerificationData
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return nil, err
+	}
+	return &d, nil
 }
 
 type VerifyResponse struct {
@@ -450,4 +484,19 @@ type CheckerResponse struct {
 	Query        string          `json:"query"`
 	Jurisdiction string          `json:"jurisdiction"`
 	Total        int             `json:"total"`
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *VerifyResponse) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *JobStatusResponse) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *VerificationResult) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
 }
