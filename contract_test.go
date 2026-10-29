@@ -47,6 +47,8 @@ func TestContractFixturesDecodeStrictly(t *testing.T) {
 		{"search.json", func() interface{} { return &SearchResponse{} }, nil},
 		{"search-auto.json", func() interface{} { return &SearchResponse{} }, nil},
 		{"usage.json", func() interface{} { return &UsageStats{} }, nil},
+		{"webhook-secret.json", func() interface{} { return &WebhookSecret{} }, nil},
+		{"webhook-secret-rotated.json", func() interface{} { return &WebhookSecret{} }, nil},
 		{"verify-async-202.json", func() interface{} { return &VerifyResponse{} }, nil},
 		{"verify-sync-200.json", func() interface{} { return &VerifyResponse{} },
 			func(v interface{}) json.RawMessage { return v.(*VerifyResponse).Data }},

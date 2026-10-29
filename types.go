@@ -86,11 +86,16 @@ type ConfigResponse struct {
 
 // JurisdictionCapabilities describes what a jurisdiction supports.
 type JurisdictionCapabilities struct {
-	CanSearch       bool     `json:"canSearch"`
-	CanGetEntity    bool     `json:"canGetEntity"`
-	SupportsQuick   bool     `json:"supportsQuick"`
-	SupportsDeep    bool     `json:"supportsDeep"`
+	CanSearch     bool `json:"canSearch"`
+	CanGetEntity  bool `json:"canGetEntity"`
+	SupportsQuick bool `json:"supportsQuick"`
+	SupportsDeep  bool `json:"supportsDeep"`
+	// AvailableFields lists the fields this jurisdiction can return, as
+	// camelCase names (e.g. "entityName", "jurisdictionId").
 	AvailableFields []string `json:"availableFields"`
+	// AlwaysAsync reports that a verification whose result is not already on
+	// record is always delivered asynchronously (202 + job_id).
+	AlwaysAsync bool `json:"alwaysAsync"`
 }
 
 // JurisdictionInfo is one entry of GET /v1/jurisdictions.
@@ -339,6 +344,18 @@ type Account struct {
 	CreditBalance int          `json:"credit_balance"`
 	APIKeys       []ApiKeyInfo `json:"api_keys"`
 	CreatedAt     string       `json:"created_at"`
+}
+
+// WebhookSecret is the account's webhook signing secret
+// (GET /v1/account/webhook-secret, POST /v1/account/webhook-secret/rotate).
+type WebhookSecret struct {
+	// Secret (whsec_...) is the key for VerifyWebhookSignature.
+	Secret    string `json:"secret"`
+	CreatedAt string `json:"created_at"`
+	// PreviousSecretExpiresAt is set after a rotation: until then (24 hours)
+	// the previous secret keeps signing deliveries alongside the new one. Nil
+	// when no previous secret is active.
+	PreviousSecretExpiresAt *string `json:"previous_secret_expires_at"`
 }
 
 type UsageEntry struct {

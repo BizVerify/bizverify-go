@@ -1,9 +1,9 @@
 {
   "jurisdictions": {
     "stats": {
-      "totalJurisdictions": 16,
-      "usStates": 15,
-      "countries": 1
+      "totalJurisdictions": 21,
+      "usStates": 18,
+      "countries": 3
     },
     "supported": {
       "us": [
@@ -25,7 +25,8 @@
               "officers",
               "principalAddress",
               "placeOfFormation"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -45,7 +46,52 @@
               "jurisdictionId",
               "registeredAgent",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": true
+          }
+        },
+        {
+          "name": "Colorado",
+          "code": "us-co",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Connecticut",
+          "code": "us-ct",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress",
+              "filingHistory"
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -57,10 +103,11 @@
             "supportsQuick": true,
             "supportsDeep": false,
             "availableFields": [
-              "entity_name",
-              "entity_type",
-              "jurisdiction_id"
-            ]
+              "entityName",
+              "entityType",
+              "jurisdictionId"
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -79,7 +126,8 @@
               "registeredAgent",
               "officers",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": true
           }
         },
         {
@@ -99,7 +147,8 @@
               "registeredAgent",
               "principalAddress",
               "goodStanding"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -119,7 +168,8 @@
               "registeredAgent",
               "principalAddress",
               "officers"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -139,7 +189,31 @@
               "registeredAgent",
               "officers",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": true
+          }
+        },
+        {
+          "name": "Minnesota",
+          "code": "us-mn",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress",
+              "filingHistory"
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -157,7 +231,8 @@
               "jurisdictionId",
               "formationDate",
               "registeredAgent"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -175,7 +250,8 @@
               "jurisdictionId",
               "formationDate",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -195,7 +271,8 @@
               "registeredAgent",
               "officers",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": true
           }
         },
         {
@@ -213,7 +290,8 @@
               "jurisdictionId",
               "formationDate",
               "goodStanding"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -233,7 +311,8 @@
               "registeredAgent",
               "principalAddress",
               "officers"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -253,7 +332,8 @@
               "registeredAgent",
               "principalAddress",
               "officers"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -274,7 +354,8 @@
               "registeredAgent",
               "officers",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": false
           }
         },
         {
@@ -293,7 +374,8 @@
               "formationDate",
               "registeredAgent",
               "principalAddress"
-            ]
+            ],
+            "alwaysAsync": false
           }
         }
       ],
@@ -314,7 +396,48 @@
               "principalAddress",
               "officers",
               "filingHistory"
-            ]
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "France",
+          "code": "fr",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "principalAddress",
+              "officers"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Ireland",
+          "code": "ie",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "principalAddress",
+              "filingHistory"
+            ],
+            "alwaysAsync": false
           }
         }
       ],
@@ -322,10 +445,6 @@
         {
           "name": "Estonia",
           "code": "ee"
-        },
-        {
-          "name": "Ireland",
-          "code": "ie"
         },
         {
           "name": "Netherlands",
@@ -338,10 +457,6 @@
         {
           "name": "Finland",
           "code": "fi"
-        },
-        {
-          "name": "France",
-          "code": "fr"
         }
       ]
     }

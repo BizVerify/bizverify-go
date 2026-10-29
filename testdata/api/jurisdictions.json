@@ -17,7 +17,8 @@
           "principalAddress",
           "officers",
           "filingHistory"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -30,10 +31,11 @@
         "supportsQuick": true,
         "supportsDeep": false,
         "availableFields": [
-          "entity_name",
-          "entity_type",
-          "jurisdiction_id"
-        ]
+          "entityName",
+          "entityType",
+          "jurisdictionId"
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -54,7 +56,8 @@
           "jurisdictionId",
           "registeredAgent",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -75,7 +78,8 @@
           "registeredAgent",
           "officers",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -95,7 +99,8 @@
           "registeredAgent",
           "officers",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -117,7 +122,8 @@
           "registeredAgent",
           "officers",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -135,7 +141,8 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -154,7 +161,8 @@
           "jurisdictionId",
           "formationDate",
           "registeredAgent"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -173,7 +181,8 @@
           "jurisdictionId",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -193,7 +202,8 @@
           "formationDate",
           "registeredAgent",
           "officers"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -213,7 +223,8 @@
           "formationDate",
           "registeredAgent",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -231,30 +242,14 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
       "code": "ie",
-      "name": "Ireland (CRO)",
-      "active": false,
-      "capabilities": {
-        "canSearch": true,
-        "canGetEntity": true,
-        "supportsQuick": true,
-        "supportsDeep": false,
-        "availableFields": [
-          "entityName",
-          "entityType",
-          "status",
-          "formationDate"
-        ]
-      }
-    },
-    {
-      "code": "fr",
-      "name": "France",
-      "active": false,
+      "name": "Ireland",
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
@@ -264,10 +259,33 @@
           "entityName",
           "entityType",
           "status",
+          "jurisdictionId",
+          "formationDate",
+          "principalAddress",
+          "filingHistory"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "fr",
+      "name": "France",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
           "formationDate",
           "principalAddress",
           "officers"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -285,7 +303,8 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -306,7 +325,8 @@
           "registeredAgent",
           "principalAddress",
           "goodStanding"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -324,7 +344,8 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -343,7 +364,8 @@
           "jurisdictionId",
           "formationDate",
           "registeredAgent"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -361,27 +383,30 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
       "code": "us-co",
       "name": "Colorado",
-      "active": false,
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
-        "supportsDeep": false,
+        "supportsDeep": true,
         "availableFields": [
           "entityName",
           "entityType",
           "status",
+          "goodStanding",
           "jurisdictionId",
           "formationDate",
           "registeredAgent",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -398,7 +423,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -419,7 +445,8 @@
           "registeredAgent",
           "officers",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -437,7 +464,8 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -455,7 +483,8 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -473,7 +502,8 @@
           "status",
           "jurisdictionId",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -492,25 +522,32 @@
           "jurisdictionId",
           "formationDate",
           "registeredAgent"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
       "code": "us-mn",
       "name": "Minnesota",
-      "active": false,
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
-        "supportsDeep": false,
+        "supportsDeep": true,
         "availableFields": [
           "entityName",
           "entityType",
           "status",
+          "goodStanding",
           "jurisdictionId",
-          "formationDate"
-        ]
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress",
+          "filingHistory"
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -530,7 +567,8 @@
           "formationDate",
           "registeredAgent",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -550,24 +588,32 @@
           "formationDate",
           "registeredAgent",
           "officers"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
       "code": "us-ct",
       "name": "Connecticut",
-      "active": false,
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
-        "supportsDeep": false,
+        "supportsDeep": true,
         "availableFields": [
           "entityName",
           "entityType",
           "status",
-          "jurisdictionId"
-        ]
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress",
+          "filingHistory"
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -588,7 +634,8 @@
           "registeredAgent",
           "principalAddress",
           "officers"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -609,7 +656,8 @@
           "registeredAgent",
           "principalAddress",
           "officers"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -626,7 +674,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -646,7 +695,8 @@
           "formationDate",
           "registeredAgent",
           "filingHistory"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -663,7 +713,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -680,7 +731,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -697,7 +749,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -714,7 +767,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -731,7 +785,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -748,7 +803,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -765,7 +821,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -782,7 +839,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -803,7 +861,8 @@
           "registeredAgent",
           "principalAddress",
           "goodStanding"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -820,7 +879,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -837,7 +897,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -854,7 +915,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -875,7 +937,8 @@
           "registeredAgent",
           "principalAddress",
           "goodStanding"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -892,7 +955,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -913,7 +977,8 @@
           "registeredAgent",
           "principalAddress",
           "officers"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -930,7 +995,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -949,7 +1015,8 @@
           "jurisdictionId",
           "formationDate",
           "goodStanding"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -966,7 +1033,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -983,7 +1051,8 @@
           "entityType",
           "status",
           "jurisdictionId"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1002,7 +1071,8 @@
           "jurisdictionId",
           "formationDate",
           "goodStanding"
-        ]
+        ],
+        "alwaysAsync": true
       }
     },
     {
@@ -1024,7 +1094,8 @@
           "officers",
           "principalAddress",
           "placeOfFormation"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1042,7 +1113,8 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1060,7 +1132,8 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1078,7 +1151,8 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1095,7 +1169,8 @@
           "entityType",
           "status",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1112,7 +1187,8 @@
           "entityType",
           "status",
           "formationDate"
-        ]
+        ],
+        "alwaysAsync": false
       }
     },
     {
@@ -1130,7 +1206,8 @@
           "status",
           "formationDate",
           "principalAddress"
-        ]
+        ],
+        "alwaysAsync": false
       }
     }
   ]
