@@ -138,10 +138,6 @@ var fixtureCreateKeyResp = map[string]interface{}{
 	"label": "My Key", "message": "Store this API key securely. It will not be shown again.",
 }
 
-var fixtureBillingResp = map[string]interface{}{
-	"balance": float64(100), "packages": []interface{}{}, "transactions": []interface{}{},
-}
-
 var fixturePurchaseResp = map[string]interface{}{
 	"session_id": "cs_test_123", "url": "https://checkout.stripe.com/session/cs_test_123",
 }

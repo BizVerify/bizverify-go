@@ -396,10 +396,40 @@ type BillingParams struct {
 	Offset *int
 }
 
+// Credit transaction types. The list may grow; Type is a plain string so
+// unknown values decode fine.
+const (
+	TransactionTypePurchase          = "purchase"
+	TransactionTypeDeduction         = "deduction"
+	TransactionTypeRefund            = "refund"
+	TransactionTypeFreeReplenishment = "free_replenishment"
+	TransactionTypeAdjustment        = "adjustment"
+)
+
+// CreditPackage is a purchasable credit package (see Billing.Purchase).
+type CreditPackage struct {
+	ID           string `json:"id"`
+	Credits      int    `json:"credits"`
+	PriceInCents int    `json:"priceInCents"`
+	Label        string `json:"label"`
+}
+
+// CreditTransaction is one ledger entry from GET /v1/billing.
+// Note the API uses camelCase keys for these entries.
+type CreditTransaction struct {
+	ID           string  `json:"id"`
+	Amount       int     `json:"amount"`
+	BalanceAfter int     `json:"balanceAfter"`
+	Type         string  `json:"type"`
+	Description  string  `json:"description"`
+	ReferenceID  *string `json:"referenceId"`
+	CreatedAt    string  `json:"createdAt"`
+}
+
 type BillingInfo struct {
-	Balance      int             `json:"balance"`
-	Packages     json.RawMessage `json:"packages"`
-	Transactions json.RawMessage `json:"transactions"`
+	Balance      int                 `json:"balance"`
+	Packages     []CreditPackage     `json:"packages"`
+	Transactions []CreditTransaction `json:"transactions"`
 }
 
 type PurchaseResponse struct {
