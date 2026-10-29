@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "INSUFFICIENT_CREDITS",
+    "message": "Insufficient credits. Required: 15, available: 3.",
+    "details": {
+      "required": 15,
+      "available": 3
+    },
+    "suggestion": "Purchase more credits via POST /v1/billing/purchase. Check available packages at GET /v1/billing."
+  }
+}

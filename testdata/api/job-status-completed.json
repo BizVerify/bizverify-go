@@ -1,0 +1,52 @@
+{
+  "job_id": "9b2e4c6a-1d3f-4a5b-8c7d-0e1f2a3b4c5d",
+  "status": "completed",
+  "jurisdiction": "us-fl",
+  "created_at": "2026-10-28T14:03:11.000Z",
+  "completed_at": "2026-10-28T14:03:42.000Z",
+  "data": {
+    "exists": true,
+    "status": "active",
+    "good_standing": true,
+    "entity_name": "ACME HOLDINGS LLC",
+    "jurisdiction": "us-fl",
+    "entity_type": "llc",
+    "formation_date": "2015-03-02",
+    "jurisdiction_id": "L15000038211",
+    "registered_agent": {
+      "name": "JANE DOE",
+      "address": {
+        "line1": "100 MAIN ST",
+        "line2": null,
+        "city": "MIAMI",
+        "state": "FL",
+        "postal_code": "33101",
+        "country": "US"
+      }
+    },
+    "officers": [
+      {
+        "name": "JOHN SMITH",
+        "title": "MGR",
+        "address": null
+      }
+    ],
+    "principal_address": {
+      "line1": "200 BISCAYNE BLVD",
+      "line2": "SUITE 4",
+      "city": "MIAMI",
+      "state": "FL",
+      "postal_code": "33131",
+      "country": "US"
+    },
+    "filing_history_summary": [
+      {
+        "date": "2026-01-15",
+        "type": "ANNUAL REPORT",
+        "description": null
+      }
+    ]
+  },
+  "entity_id": "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11",
+  "entityId": "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11"
+}

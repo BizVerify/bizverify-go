@@ -4,8 +4,38 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 )
+
+// loadFixture reads a canonical API response fixture from testdata/api/.
+// These files are shared byte-for-byte across all BizVerify SDKs.
+func loadFixture(t *testing.T, name string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("testdata", "api", name))
+	if err != nil {
+		t.Fatalf("load fixture %s: %v", name, err)
+	}
+	return b
+}
+
+// writeFixture writes a canonical fixture as the HTTP response body.
+func writeFixture(t *testing.T, w http.ResponseWriter, status int, name string) {
+	t.Helper()
+	body := loadFixture(t, name)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	w.Write(body)
+}
+
+// decodeFixture unmarshals a canonical fixture into v.
+func decodeFixture(t *testing.T, name string, v interface{}) {
+	t.Helper()
+	if err := json.Unmarshal(loadFixture(t, name), v); err != nil {
+		t.Fatalf("decode fixture %s: %v", name, err)
+	}
+}
 
 func setupTestClient(t *testing.T, handler http.HandlerFunc) (*Client, *httptest.Server) {
 	t.Helper()
@@ -104,13 +134,13 @@ var fixtureEntityResp = map[string]interface{}{
 	"entity_type": "corporation", "status": "active", "jurisdiction_id": "FL12345",
 	"good_standing": true, "formation_date": "2020-01-15",
 	"registered_agent": map[string]interface{}{"name": "Agent Corp", "address": nil},
-	"officers": []interface{}{}, "principal_address": nil, "filing_history_summary": []interface{}{},
+	"officers":         []interface{}{}, "principal_address": nil, "filing_history_summary": []interface{}{},
 	"created_at": "2026-01-01T00:00:00.000Z", "updated_at": "2026-01-01T00:00:00.000Z",
 }
 
 var fixtureHistoryResp = map[string]interface{}{
 	"snapshots": []interface{}{map[string]interface{}{"id": "snap_1"}},
-	"total": float64(1), "limit": float64(50), "offset": float64(0),
+	"total":     float64(1), "limit": float64(50), "offset": float64(0),
 }
 
 var fixtureSearchResp = map[string]interface{}{

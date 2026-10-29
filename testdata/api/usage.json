@@ -1,0 +1,26 @@
+{
+  "period_days": 30,
+  "daily": [
+    {
+      "date": "2026-10-28T00:00:00.000Z",
+      "endpoint": "/v1/verify",
+      "jurisdiction": "us-fl",
+      "request_count": 12,
+      "credits_used": 40
+    },
+    {
+      "date": "2026-10-27T00:00:00.000Z",
+      "endpoint": "/v1/search",
+      "jurisdiction": null,
+      "request_count": 3,
+      "credits_used": 6
+    }
+  ],
+  "by_endpoint": [
+    { "endpoint": "/v1/verify", "total_requests": 12, "total_credits": 40 },
+    { "endpoint": "/v1/search", "total_requests": 3, "total_credits": 6 }
+  ],
+  "by_jurisdiction": [
+    { "jurisdiction": "us-fl", "total_requests": 12, "total_credits": 40 }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "jurisdictions": [
+    {
+      "code": "us-fl",
+      "name": "Florida",
+      "capabilities": {
+        "canSearch": false,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entity_name",
+          "entity_type",
+          "status",
+          "jurisdiction_id",
+          "formation_date",
+          "registered_agent",
+          "officers",
+          "principal_address"
+        ]
+      }
+    },
+    {
+      "code": "us-de",
+      "name": "Delaware",
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": false,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entity_name",
+          "entity_type",
+          "jurisdiction_id"
+        ]
+      }
+    },
+    {
+      "code": "gb",
+      "name": "United Kingdom",
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entity_name",
+          "entity_type",
+          "status",
+          "jurisdiction_id",
+          "formation_date",
+          "registered_agent",
+          "officers",
+          "principal_address",
+          "filing_history"
+        ]
+      }
+    }
+  ]
+}

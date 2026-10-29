@@ -1,0 +1,99 @@
+{
+  "jurisdictions": {
+    "stats": {
+      "totalJurisdictions": 19,
+      "usStates": 18,
+      "countries": 1
+    },
+    "supported": {
+      "us": [
+        {
+          "name": "Delaware",
+          "code": "us-de",
+          "capabilities": {
+            "search": true,
+            "entityLookup": false,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": ["entity_name", "entity_type", "jurisdiction_id"]
+          }
+        },
+        {
+          "name": "Florida",
+          "code": "us-fl",
+          "capabilities": {
+            "search": false,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": ["entity_name", "entity_type", "status", "jurisdiction_id", "formation_date", "registered_agent", "officers", "principal_address"]
+          }
+        }
+      ],
+      "international": [
+        {
+          "name": "United Kingdom",
+          "code": "gb",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": ["entity_name", "entity_type", "status", "jurisdiction_id", "formation_date", "registered_agent", "officers", "principal_address", "filing_history"]
+          }
+        }
+      ],
+      "comingSoon": [
+        { "name": "Estonia", "code": "ee" },
+        { "name": "Ireland", "code": "ie" }
+      ]
+    }
+  },
+  "checker": {
+    "jurisdictions": [
+      { "label": "Delaware (US)", "code": "us-de" },
+      { "label": "Texas (US)", "code": "us-tx" }
+    ]
+  },
+  "pricing": {
+    "creditCosts": {
+      "quick": 1,
+      "deep": 15,
+      "deepForceRefresh": 25,
+      "search": 2,
+      "entityHistory": 5,
+      "entityLookup": 0
+    },
+    "freeTier": {
+      "credits": 50,
+      "replenish": "monthly",
+      "rateLimit": "60 req/min"
+    },
+    "packages": [
+      { "name": "Starter", "credits": 100, "price": "$8", "pricePerCredit": "$0.08", "highlighted": false },
+      { "name": "Pro", "credits": 500, "price": "$35", "pricePerCredit": "$0.07", "highlighted": true, "badge": "Most Popular" }
+    ]
+  },
+  "features": {
+    "webhooks": true,
+    "pagination": true,
+    "asyncJobs": true
+  },
+  "rateLimits": {
+    "default": 60
+  },
+  "status": {
+    "api": "operational",
+    "lastUpdated": "2026-10-28T14:00:00.000Z"
+  },
+  "legal": {
+    "terms_url": "https://bizverify.co/terms",
+    "privacy_url": "https://bizverify.co/privacy",
+    "acceptable_use_url": "https://bizverify.co/acceptable-use",
+    "version": "2026.1"
+  },
+  "docs": {
+    "openapi": "/v1/openapi.json",
+    "interactive": "/reference"
+  }
+}
