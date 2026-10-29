@@ -28,10 +28,11 @@ func TestVerify(t *testing.T) {
 	if resp.Status != "completed" {
 		t.Errorf("wrong status: %s", resp.Status)
 	}
-	if !resp.Cached {
-		t.Error("expected cached=true")
+	want := fixtureJSON(t, "verify-sync-200.json")
+	if resp.Cached != jget(t, want, "cached").(bool) || resp.CreditsCharged != jint(t, want, "credits_charged") {
+		t.Errorf("wrong cached/credits: %+v", resp)
 	}
-	if resp.EntityID == nil || *resp.EntityID != "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11" {
+	if resp.EntityID == nil || *resp.EntityID != jstr(t, want, "entity_id") {
 		t.Errorf("wrong entity_id: %v", resp.EntityID)
 	}
 	if resp.JobID != nil {
@@ -63,7 +64,7 @@ func TestVerifyAsync(t *testing.T) {
 	if resp.Status != "pending" {
 		t.Errorf("wrong status: %s", resp.Status)
 	}
-	if resp.JobID == nil || *resp.JobID != "9b2e4c6a-1d3f-4a5b-8c7d-0e1f2a3b4c5d" {
+	if resp.JobID == nil || *resp.JobID != jstr(t, fixtureJSON(t, "verify-async-202.json"), "job_id") {
 		t.Error("wrong job_id")
 	}
 	if resp.VerificationLevel != VerificationLevelDeep {
@@ -88,27 +89,29 @@ func TestGetStatus(t *testing.T) {
 }
 
 func TestJobStatusFixtures(t *testing.T) {
-	const entityID = "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11"
 
 	t.Run("completed", func(t *testing.T) {
 		var j JobStatusResponse
 		decodeFixture(t, "job-status-completed.json", &j)
-		if j.JobID != "9b2e4c6a-1d3f-4a5b-8c7d-0e1f2a3b4c5d" || j.Jurisdiction != "us-fl" {
+		want := fixtureJSON(t, "job-status-completed.json")
+		if j.JobID != jstr(t, want, "job_id") || j.Jurisdiction != jstr(t, want, "jurisdiction") {
 			t.Errorf("wrong ids: %+v", j)
 		}
-		if j.CreatedAt == "" || j.CompletedAt == nil {
-			t.Error("expected timestamps")
+		if j.CreatedAt != jstr(t, want, "created_at") || j.CompletedAt == nil || *j.CompletedAt != jstr(t, want, "completed_at") {
+			t.Error("wrong timestamps")
 		}
-		if j.EntityID == nil || *j.EntityID != entityID {
+		if j.EntityID == nil || *j.EntityID != jstr(t, want, "entity_id") {
 			t.Errorf("wrong entity id: %v", j.EntityID)
 		}
-		var data map[string]interface{}
-		if err := json.Unmarshal(j.Data, &data); err != nil {
-			t.Fatal(err)
+		data, err := j.DecodeData()
+		if err != nil || data == nil {
+			t.Fatalf("decode data: %v", err)
 		}
-		if data["entity_name"] != "ACME HOLDINGS LLC" || data["entity_type"] != "llc" {
-			t.Errorf("wrong data: %v", data)
+		if data.EntityName != jstr(t, want, "data", "entity_name") || data.EntityType == nil ||
+			*data.EntityType != jstr(t, want, "data", "entity_type") {
+			t.Errorf("wrong data: %+v", data)
 		}
+		assertOfficersMatch(t, data.Officers, jget(t, want, "data", "officers"))
 	})
 
 	t.Run("completed legacy (entityId only)", func(t *testing.T) {
@@ -117,7 +120,7 @@ func TestJobStatusFixtures(t *testing.T) {
 		if j.Status != JobStatusCompleted {
 			t.Errorf("wrong status: %s", j.Status)
 		}
-		if j.EntityID == nil || *j.EntityID != entityID {
+		if j.EntityID == nil || *j.EntityID != legacyEntityID {
 			t.Errorf("entityId alias not normalized: %v", j.EntityID)
 		}
 		if len(j.Data) == 0 {
@@ -128,13 +131,21 @@ func TestJobStatusFixtures(t *testing.T) {
 		}
 	})
 
-	t.Run("pending", func(t *testing.T) {
-		var j JobStatusResponse
-		decodeFixture(t, "job-status-pending.json", &j)
-		if j.Status != JobStatusRunning || j.CompletedAt != nil || len(j.Data) != 0 {
-			t.Errorf("unexpected: %+v", j)
-		}
-	})
+	for name, status := range map[string]string{
+		"job-status-pending.json": JobStatusPending,
+		"job-status-running.json": JobStatusRunning,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var j JobStatusResponse
+			decodeFixture(t, name, &j)
+			if j.Status != status || j.CompletedAt != nil || len(j.Data) != 0 || j.EntityID != nil {
+				t.Errorf("unexpected: %+v", j)
+			}
+			if j.JobID != jstr(t, fixtureJSON(t, name), "job_id") {
+				t.Errorf("wrong job id: %s", j.JobID)
+			}
+		})
+	}
 
 	t.Run("failed", func(t *testing.T) {
 		var j JobStatusResponse

@@ -1,0 +1,64 @@
+{
+  "snapshots": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000001",
+      "data": {
+        "jurisdictionId": "US-DE-ACME-DEEP-LLC",
+        "entityName": "ACME DEEP LLC",
+        "entityType": "llc",
+        "status": "active",
+        "goodStanding": true,
+        "formationDate": "2015-03-02",
+        "registeredAgent": {
+          "name": "JANE DOE",
+          "address": {
+            "line1": "100 MAIN ST",
+            "line2": null,
+            "city": "MIAMI",
+            "state": "FL",
+            "postal_code": "33101",
+            "country": "US"
+          }
+        },
+        "officers": [
+          {
+            "name": "JOHN SMITH",
+            "title": "MGR",
+            "address": null
+          },
+          {
+            "name": "MARY ROE",
+            "title": "AMBR",
+            "address": {
+              "line1": "200 BISCAYNE BLVD",
+              "line2": "SUITE 4",
+              "city": "MIAMI",
+              "state": "FL",
+              "postal_code": "33131",
+              "country": "US"
+            }
+          }
+        ],
+        "principalAddress": {
+          "line1": "200 BISCAYNE BLVD",
+          "line2": "SUITE 4",
+          "city": "MIAMI",
+          "state": "FL",
+          "postal_code": "33131",
+          "country": "US"
+        },
+        "filingHistory": [
+          {
+            "date": "2026-01-15",
+            "type": "ANNUAL REPORT",
+            "description": null
+          }
+        ]
+      },
+      "verified_at": "2026-10-28T12:00:00.000Z"
+    }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0
+}

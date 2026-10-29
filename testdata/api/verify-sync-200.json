@@ -7,9 +7,9 @@
     "status": "active",
     "good_standing": true,
     "entity_name": "ACME HOLDINGS LLC",
-    "jurisdiction": "us-fl"
+    "jurisdiction": "us-de"
   },
-  "entity_id": "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11",
-  "cached": true,
+  "entity_id": "a1b2c3d4-0000-4000-8000-000000000001",
+  "cached": false,
   "credits_charged": 1
 }

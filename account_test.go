@@ -44,20 +44,42 @@ func TestAccountUsageWithDays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if usage.PeriodDays != 30 {
+	want := fixtureJSON(t, "usage.json")
+	if usage.PeriodDays != jint(t, want, "period_days") {
 		t.Errorf("wrong period: %d", usage.PeriodDays)
 	}
-	if len(usage.Daily) != 2 || usage.Daily[0].RequestCount != 12 || usage.Daily[0].CreditsUsed != 40 {
-		t.Errorf("wrong daily: %+v", usage.Daily)
+	if len(usage.Daily) != jlen(t, want, "daily") {
+		t.Fatalf("wrong daily: %+v", usage.Daily)
 	}
-	if usage.Daily[1].Jurisdiction != nil {
-		t.Error("expected nil jurisdiction on search row")
+	for i, d := range usage.Daily {
+		if d.Date != jstr(t, want, "daily", i, "date") || d.Endpoint != jstr(t, want, "daily", i, "endpoint") ||
+			d.RequestCount != jint(t, want, "daily", i, "request_count") || d.CreditsUsed != jint(t, want, "daily", i, "credits_used") {
+			t.Errorf("wrong daily[%d]: %+v", i, d)
+		}
+		wantJ, _ := jget(t, want, "daily", i, "jurisdiction").(string)
+		if (d.Jurisdiction == nil) != (wantJ == "") || (d.Jurisdiction != nil && *d.Jurisdiction != wantJ) {
+			t.Errorf("wrong daily[%d] jurisdiction: %v", i, d.Jurisdiction)
+		}
 	}
-	if len(usage.ByEndpoint) != 2 || usage.ByEndpoint[0].TotalRequests != 12 || usage.ByEndpoint[0].TotalCredits != 40 {
-		t.Errorf("wrong by_endpoint: %+v", usage.ByEndpoint)
+	if len(usage.ByEndpoint) != jlen(t, want, "by_endpoint") {
+		t.Fatalf("wrong by_endpoint: %+v", usage.ByEndpoint)
 	}
-	if len(usage.ByJurisdiction) != 1 || usage.ByJurisdiction[0].Jurisdiction != "us-fl" {
-		t.Errorf("wrong by_jurisdiction: %+v", usage.ByJurisdiction)
+	for i, e := range usage.ByEndpoint {
+		if e.Endpoint != jstr(t, want, "by_endpoint", i, "endpoint") ||
+			e.TotalRequests != jint(t, want, "by_endpoint", i, "total_requests") ||
+			e.TotalCredits != jint(t, want, "by_endpoint", i, "total_credits") {
+			t.Errorf("wrong by_endpoint[%d]: %+v", i, e)
+		}
+	}
+	if len(usage.ByJurisdiction) != jlen(t, want, "by_jurisdiction") {
+		t.Fatalf("wrong by_jurisdiction: %+v", usage.ByJurisdiction)
+	}
+	for i, j := range usage.ByJurisdiction {
+		if j.Jurisdiction != jstr(t, want, "by_jurisdiction", i, "jurisdiction") ||
+			j.TotalRequests != jint(t, want, "by_jurisdiction", i, "total_requests") ||
+			j.TotalCredits != jint(t, want, "by_jurisdiction", i, "total_credits") {
+			t.Errorf("wrong by_jurisdiction[%d]: %+v", i, j)
+		}
 	}
 }
 
@@ -100,10 +122,11 @@ func TestAccountUpdateEmail(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if account.Email != "dev@example.com" {
+	want := fixtureJSON(t, "account-pending-email.json")
+	if account.Email != jstr(t, want, "email") {
 		t.Errorf("email must stay unchanged until confirmed, got %s", account.Email)
 	}
-	if account.PendingEmail == nil || *account.PendingEmail != "new@example.com" {
+	if account.PendingEmail == nil || *account.PendingEmail != jstr(t, want, "pending_email") {
 		t.Errorf("wrong pending email: %v", account.PendingEmail)
 	}
 }
@@ -124,8 +147,12 @@ func TestAccountConfirmEmailChange(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if account.Email != "new@example.com" || account.PendingEmail != nil {
+	want := fixtureJSON(t, "account-email-confirmed.json")
+	if account.Email != jstr(t, want, "email") || account.PendingEmail != nil {
 		t.Errorf("unexpected account after confirm: %+v", account)
+	}
+	if len(account.APIKeys) != jlen(t, want, "api_keys") || account.APIKeys[0].Prefix != jstr(t, want, "api_keys", 0, "prefix") {
+		t.Errorf("wrong api keys: %+v", account.APIKeys)
 	}
 }
 

@@ -17,25 +17,39 @@ func TestBillingGet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.Balance != 64 {
+	want := fixtureJSON(t, "billing.json")
+	if resp.Balance != jint(t, want, "balance") {
 		t.Errorf("wrong balance: %d", resp.Balance)
 	}
-	if len(resp.Packages) != 4 || resp.Packages[0].ID != "credits_100" || resp.Packages[0].PriceInCents != 800 {
-		t.Errorf("wrong packages: %+v", resp.Packages)
+	if len(resp.Packages) != jlen(t, want, "packages") {
+		t.Fatalf("wrong packages: %+v", resp.Packages)
 	}
-	if len(resp.Transactions) != 4 {
-		t.Fatalf("expected 4 transactions, got %d", len(resp.Transactions))
+	for i, p := range resp.Packages {
+		if p.ID != jstr(t, want, "packages", i, "id") || p.Credits != jint(t, want, "packages", i, "credits") ||
+			p.PriceInCents != jint(t, want, "packages", i, "priceInCents") || p.Label != jstr(t, want, "packages", i, "label") {
+			t.Errorf("wrong package[%d]: %+v", i, p)
+		}
 	}
-	adj := resp.Transactions[0]
-	if adj.Type != TransactionTypeAdjustment || adj.Amount != 10 || adj.BalanceAfter != 64 || adj.CreatedAt == "" {
-		t.Errorf("wrong adjustment row: %+v", adj)
+	if len(resp.Transactions) != jlen(t, want, "transactions") {
+		t.Fatalf("expected %d transactions, got %d", jlen(t, want, "transactions"), len(resp.Transactions))
 	}
-	refund := resp.Transactions[1]
-	if refund.Type != TransactionTypeRefund || refund.ReferenceID == nil {
-		t.Errorf("wrong refund row: %+v", refund)
+	types := map[string]bool{}
+	for i, tx := range resp.Transactions {
+		types[tx.Type] = true
+		if tx.ID != jstr(t, want, "transactions", i, "id") || tx.Type != jstr(t, want, "transactions", i, "type") ||
+			tx.Amount != jint(t, want, "transactions", i, "amount") ||
+			tx.BalanceAfter != jint(t, want, "transactions", i, "balanceAfter") ||
+			tx.Description != jstr(t, want, "transactions", i, "description") ||
+			tx.CreatedAt != jstr(t, want, "transactions", i, "createdAt") {
+			t.Errorf("wrong transaction[%d]: %+v", i, tx)
+		}
+		wantRef, _ := jget(t, want, "transactions", i, "referenceId").(string)
+		if (tx.ReferenceID == nil) != (wantRef == "") || (tx.ReferenceID != nil && *tx.ReferenceID != wantRef) {
+			t.Errorf("wrong transaction[%d] referenceId: %v", i, tx.ReferenceID)
+		}
 	}
-	if resp.Transactions[2].Amount != -15 || resp.Transactions[3].Type != TransactionTypeFreeReplenishment {
-		t.Errorf("wrong rows: %+v", resp.Transactions)
+	if !types[TransactionTypeAdjustment] {
+		t.Error("recorded ledger should include an adjustment row")
 	}
 }
 

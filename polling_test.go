@@ -10,7 +10,14 @@ import (
 	"time"
 )
 
-const fixtureJobID = "9b2e4c6a-1d3f-4a5b-8c7d-0e1f2a3b4c5d"
+// legacyEntityID is the entityId in the SDK-only job-status-*-legacy.json files.
+const legacyEntityID = "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11"
+
+// asyncJobID is the job_id recorded in verify-async-202.json.
+func asyncJobID(t *testing.T) string {
+	t.Helper()
+	return jstr(t, fixtureJSON(t, "verify-async-202.json"), "job_id")
+}
 
 func asyncVerifyResp(t *testing.T) *VerifyResponse {
 	t.Helper()
@@ -31,10 +38,12 @@ func TestPollSyncCompletedReturnsImmediately(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Status != "completed" || result.JobID != nil || !result.Cached || result.CreditsCharged != 1 {
+	want := fixtureJSON(t, "verify-sync-200.json")
+	if result.Status != "completed" || result.JobID != nil || result.Cached != jget(t, want, "cached").(bool) ||
+		result.CreditsCharged != jint(t, want, "credits_charged") {
 		t.Errorf("unexpected result: %+v", result)
 	}
-	if result.EntityID == nil || *result.EntityID != "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11" {
+	if result.EntityID == nil || *result.EntityID != jstr(t, want, "entity_id") {
 		t.Errorf("wrong entity id: %v", result.EntityID)
 	}
 	if result.VerificationLevel != VerificationLevelQuick {
@@ -65,16 +74,19 @@ func TestPollSyncQuickOnlyCarriesReason(t *testing.T) {
 
 func TestPollPendingToCompleted(t *testing.T) {
 	var count int64
+	jobID := asyncJobID(t)
 	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v1/verify/status/"+fixtureJobID {
+		if r.URL.Path != "/v1/verify/status/"+jobID {
 			t.Errorf("wrong path %s", r.URL.Path)
 		}
-		n := atomic.AddInt64(&count, 1)
-		if n < 2 {
+		switch atomic.AddInt64(&count, 1) {
+		case 1:
 			writeFixture(t, w, 200, "job-status-pending.json")
-			return
+		case 2:
+			writeFixture(t, w, 200, "job-status-running.json")
+		default:
+			writeFixture(t, w, 200, "job-status-completed.json")
 		}
-		writeFixture(t, w, 200, "job-status-completed.json")
 	})
 	var seen []string
 	result, err := pollUntilComplete(context.Background(), client.client, asyncVerifyResp(t), &PollOptions{
@@ -84,21 +96,24 @@ func TestPollPendingToCompleted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Status != "completed" || result.JobID == nil || *result.JobID != fixtureJobID {
+	if result.Status != "completed" || result.JobID == nil || *result.JobID != jobID {
 		t.Errorf("unexpected result: %+v", result)
 	}
 	if result.VerificationLevel != VerificationLevelDeep || result.CreditsCharged != 15 || result.Cached {
 		t.Errorf("verify-response fields not carried: %+v", result)
 	}
-	if result.EntityID == nil || *result.EntityID != "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11" {
+	want := fixtureJSON(t, "job-status-completed.json")
+	if result.EntityID == nil || *result.EntityID != jstr(t, want, "entity_id") {
 		t.Errorf("wrong entity id: %v", result.EntityID)
 	}
-	var data map[string]interface{}
-	json.Unmarshal(result.Data, &data)
-	if data["jurisdiction_id"] != "L15000038211" {
+	data, err := result.DecodeData()
+	if err != nil || data == nil {
+		t.Fatalf("decode deep data: %v", err)
+	}
+	if data.JurisdictionID == nil || *data.JurisdictionID != jstr(t, want, "data", "jurisdiction_id") {
 		t.Errorf("deep data missing: %s", result.Data)
 	}
-	if len(seen) != 2 || seen[0] != "running" || seen[1] != "completed" {
+	if len(seen) != 3 || seen[0] != "pending" || seen[1] != "running" || seen[2] != "completed" {
 		t.Errorf("unexpected status changes: %v", seen)
 	}
 }
@@ -113,7 +128,7 @@ func TestPollCompletedLegacyShape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.EntityID == nil || *result.EntityID != "5f0c7b2e-3a41-4d6b-9c1e-2b7d8a9f0e11" {
+	if result.EntityID == nil || *result.EntityID != legacyEntityID {
 		t.Errorf("entityId alias not used: %v", result.EntityID)
 	}
 	if len(result.Data) == 0 {
@@ -138,7 +153,7 @@ func TestPollPendingToFailed(t *testing.T) {
 	if !errors.As(err, &jfe) {
 		t.Fatalf("expected JobFailedError, got %T: %v", err, err)
 	}
-	if jfe.JobID != fixtureJobID {
+	if jfe.JobID != asyncJobID(t) {
 		t.Errorf("wrong job ID: %s", jfe.JobID)
 	}
 	if jfe.CreditsRefunded == nil || !*jfe.CreditsRefunded {

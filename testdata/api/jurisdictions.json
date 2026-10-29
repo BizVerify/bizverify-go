@@ -1,31 +1,32 @@
 {
   "jurisdictions": [
     {
-      "code": "us-fl",
-      "name": "Florida",
+      "code": "gb",
+      "name": "United Kingdom (Companies House)",
+      "active": true,
       "capabilities": {
-        "canSearch": false,
+        "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
         "supportsDeep": true,
         "availableFields": [
-          "entity_name",
-          "entity_type",
+          "entityName",
+          "entityType",
           "status",
-          "jurisdiction_id",
-          "formation_date",
-          "registered_agent",
+          "formationDate",
+          "principalAddress",
           "officers",
-          "principal_address"
+          "filingHistory"
         ]
       }
     },
     {
       "code": "us-de",
       "name": "Delaware",
+      "active": true,
       "capabilities": {
         "canSearch": true,
-        "canGetEntity": false,
+        "canGetEntity": true,
         "supportsQuick": true,
         "supportsDeep": false,
         "availableFields": [
@@ -36,23 +37,1099 @@
       }
     },
     {
-      "code": "gb",
-      "name": "United Kingdom",
+      "code": "us-ca",
+      "name": "California",
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
         "supportsDeep": true,
         "availableFields": [
-          "entity_name",
-          "entity_type",
+          "entityName",
+          "entityType",
           "status",
-          "jurisdiction_id",
-          "formation_date",
-          "registered_agent",
+          "goodStanding",
+          "formationDate",
+          "jurisdictionId",
+          "registeredAgent",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-ny",
+      "name": "New York",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
           "officers",
-          "principal_address",
-          "filing_history"
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-fl",
+      "name": "Florida",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-tx",
+      "name": "Texas",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "jurisdictionId",
+          "entityType",
+          "status",
+          "goodStanding",
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-il",
+      "name": "Illinois",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-ga",
+      "name": "Georgia",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent"
+        ]
+      }
+    },
+    {
+      "code": "us-nj",
+      "name": "New Jersey",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-oh",
+      "name": "Ohio",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "us-wa",
+      "name": "Washington",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "fi",
+      "name": "Finland (PRH)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "ie",
+      "name": "Ireland (CRO)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "fr",
+      "name": "France",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "nl",
+      "name": "Netherlands (KVK)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-pa",
+      "name": "Pennsylvania",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "goodStanding"
+        ]
+      }
+    },
+    {
+      "code": "us-nc",
+      "name": "North Carolina",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-va",
+      "name": "Virginia",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent"
+        ]
+      }
+    },
+    {
+      "code": "us-mi",
+      "name": "Michigan",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-co",
+      "name": "Colorado",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-md",
+      "name": "Maryland",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ma",
+      "name": "Massachusetts",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-az",
+      "name": "Arizona",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-in",
+      "name": "Indiana",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-tn",
+      "name": "Tennessee",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-mo",
+      "name": "Missouri",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent"
+        ]
+      }
+    },
+    {
+      "code": "us-mn",
+      "name": "Minnesota",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "us-wi",
+      "name": "Wisconsin",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "us-nv",
+      "name": "Nevada",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "us-ct",
+      "name": "Connecticut",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-or",
+      "name": "Oregon",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "us-ky",
+      "name": "Kentucky",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "us-la",
+      "name": "Louisiana",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-sc",
+      "name": "South Carolina",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "filingHistory"
+        ]
+      }
+    },
+    {
+      "code": "us-ks",
+      "name": "Kansas",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ia",
+      "name": "Iowa",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ut",
+      "name": "Utah",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ar",
+      "name": "Arkansas",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ms",
+      "name": "Mississippi",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ok",
+      "name": "Oklahoma",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-nm",
+      "name": "New Mexico",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ne",
+      "name": "Nebraska",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-id",
+      "name": "Idaho",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "goodStanding"
+        ]
+      }
+    },
+    {
+      "code": "us-hi",
+      "name": "Hawaii",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-wv",
+      "name": "West Virginia",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-nh",
+      "name": "New Hampshire",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-me",
+      "name": "Maine",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "goodStanding"
+        ]
+      }
+    },
+    {
+      "code": "us-mt",
+      "name": "Montana",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-ri",
+      "name": "Rhode Island",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "principalAddress",
+          "officers"
+        ]
+      }
+    },
+    {
+      "code": "us-sd",
+      "name": "South Dakota",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-nd",
+      "name": "North Dakota",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "goodStanding"
+        ]
+      }
+    },
+    {
+      "code": "us-ak",
+      "name": "Alaska",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-vt",
+      "name": "Vermont",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId"
+        ]
+      }
+    },
+    {
+      "code": "us-wy",
+      "name": "Wyoming",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "goodStanding"
+        ]
+      }
+    },
+    {
+      "code": "us-al",
+      "name": "Alabama",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
+          "officers",
+          "principalAddress",
+          "placeOfFormation"
+        ]
+      }
+    },
+    {
+      "code": "dk",
+      "name": "Denmark (CVR)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "be",
+      "name": "Belgium (KBO/BCE)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "se",
+      "name": "Sweden (Bolagsverket)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "ee",
+      "name": "Estonia (Äriregister)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "principalAddress"
+        ]
+      }
+    },
+    {
+      "code": "mt",
+      "name": "Malta (MBR)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate"
+        ]
+      }
+    },
+    {
+      "code": "si",
+      "name": "Slovenia (AJPES)",
+      "active": false,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": false,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "formationDate",
+          "principalAddress"
         ]
       }
     }
