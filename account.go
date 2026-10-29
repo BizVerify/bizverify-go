@@ -92,6 +92,41 @@ func (s *AccountService) ConfirmEmailChange(ctx context.Context, code string) (*
 	return &resp, nil
 }
 
+// GetWebhookSecret returns the account's webhook signing secret
+// (GET /v1/account/webhook-secret). The secret is created on first use and can
+// be read again at any time. Use it with VerifyWebhookSignature.
+func (s *AccountService) GetWebhookSecret(ctx context.Context) (*WebhookSecret, error) {
+	var resp WebhookSecret
+	err := s.client.request(ctx, requestOptions{
+		method: "GET",
+		path:   "/v1/account/webhook-secret",
+		auth:   authAPIKey,
+	}, &resp)
+	if err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// RotateWebhookSecret replaces the account's webhook signing secret
+// (POST /v1/account/webhook-secret/rotate). The previous secret keeps signing
+// deliveries alongside the new one until PreviousSecretExpiresAt (24 hours),
+// so receivers can switch over without dropping deliveries. Rotation is
+// limited to a few times per hour; beyond that it returns a *RateLimitError
+// whose RetryAfter is in seconds.
+func (s *AccountService) RotateWebhookSecret(ctx context.Context) (*WebhookSecret, error) {
+	var resp WebhookSecret
+	err := s.client.request(ctx, requestOptions{
+		method: "POST",
+		path:   "/v1/account/webhook-secret/rotate",
+		auth:   authAPIKey,
+	}, &resp)
+	if err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
 // CreateKey creates a new API key.
 func (s *AccountService) CreateKey(ctx context.Context, label string) (*CreateKeyResponse, error) {
 	var resp CreateKeyResponse

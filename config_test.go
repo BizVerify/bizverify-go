@@ -3,8 +3,11 @@ package bizverify
 import (
 	"context"
 	"net/http"
+	"regexp"
 	"testing"
 )
+
+var camelCase = regexp.MustCompile(`^[a-z][a-zA-Z0-9]*$`)
 
 func TestConfigGet(t *testing.T) {
 	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
@@ -43,6 +46,19 @@ func TestConfigGet(t *testing.T) {
 	if _, ok := first["capabilities"].(map[string]interface{}); !ok {
 		t.Error("expected capabilities object")
 	}
+	for _, list := range []string{"us", "international"} {
+		for _, e := range supported[list].([]interface{}) {
+			caps := e.(map[string]interface{})["capabilities"].(map[string]interface{})
+			if _, ok := caps["alwaysAsync"].(bool); !ok {
+				t.Errorf("%v: expected boolean alwaysAsync, got %v", e.(map[string]interface{})["code"], caps["alwaysAsync"])
+			}
+			for _, f := range caps["availableFields"].([]interface{}) {
+				if s, _ := f.(string); !camelCase.MatchString(s) {
+					t.Errorf("availableFields entry %v is not camelCase", f)
+				}
+			}
+		}
+	}
 	legal := resp.Legal.(map[string]interface{})
 	if legal["acceptable_use_url"] != "https://bizverify.co/acceptable-use" {
 		t.Errorf("wrong legal: %v", legal)
@@ -75,8 +91,14 @@ func TestConfigJurisdictions(t *testing.T) {
 			c.CanGetEntity != jget(t, w, "capabilities", "canGetEntity").(bool) ||
 			c.SupportsQuick != jget(t, w, "capabilities", "supportsQuick").(bool) ||
 			c.SupportsDeep != jget(t, w, "capabilities", "supportsDeep").(bool) ||
+			c.AlwaysAsync != jget(t, w, "capabilities", "alwaysAsync").(bool) ||
 			len(c.AvailableFields) != jlen(t, w, "capabilities", "availableFields") {
 			t.Errorf("wrong capabilities for %s: %+v", j.Code, c)
+		}
+		for _, f := range c.AvailableFields {
+			if !camelCase.MatchString(f) {
+				t.Errorf("%s: availableFields entry %q is not camelCase", j.Code, f)
+			}
 		}
 		if j.Active {
 			active++

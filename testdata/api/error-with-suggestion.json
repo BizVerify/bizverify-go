@@ -7,7 +7,7 @@
       "suggestions": [
         "us-al",
         "us-ca",
-        "us-de"
+        "us-co"
       ]
     },
     "suggestion": "Use GET /v1/jurisdictions for valid codes or GET /v1/config for the full list."

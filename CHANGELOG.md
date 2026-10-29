@@ -28,6 +28,17 @@ All notable changes to this project are documented here. The format is based on
   `adjustment` ledger type (`Type` stays a plain string, so new types decode).
 - Shared API contract fixtures in `testdata/api/`, copied from the API's recorded responses; tests derive
   their expectations from them and strictly decode every file into its model.
+- `VerifyWebhookSignature(payload, signature, timestamp, secret, opts...) error`: checks the
+  `X-BizVerify-Timestamp` / `X-BizVerify-Signature` headers of a webhook delivery (`v1=` HMAC-SHA256 of
+  `<timestamp>.<raw body>`, any of several `v1` values during a secret rotation, constant-time compare).
+  Options `WithTolerance` (default `DefaultWebhookTolerance`, 5 minutes) and `WithClock`. Errors
+  `ErrWebhookMalformedHeader`, `ErrWebhookTimestampExpired`, `ErrWebhookNoMatchingSignature`. Header-name
+  constants `WebhookSignatureHeader`, `WebhookTimestampHeader`.
+- `Account.GetWebhookSecret(ctx)` / `Account.RotateWebhookSecret(ctx)` (`GET /v1/account/webhook-secret`,
+  `POST /v1/account/webhook-secret/rotate`) returning `*WebhookSecret` (`Secret`, `CreatedAt`,
+  `PreviousSecretExpiresAt`). A rate-limited rotation returns `*RateLimitError` with `RetryAfter`.
+- `JurisdictionCapabilities.AlwaysAsync`: when true, verifications whose result is not already on record
+  are always answered asynchronously (`202` + `job_id`).
 
 ### Changed
 - BREAKING: `VerifyAndWait` returns `*VerificationResult` instead of `*JobStatusResponse`. A synchronous
@@ -38,6 +49,7 @@ All notable changes to this project are documented here. The format is based on
   It now only requests the change: the new address is stored as `PendingEmail` until confirmed.
 - BREAKING: `BillingInfo.Packages` / `Transactions` are typed slices instead of `json.RawMessage`.
 - BREAKING: `JurisdictionInfo.Features` is replaced by `JurisdictionInfo.Capabilities`.
+- `AvailableFields` values are camelCase for every jurisdiction (`entityName`, `jurisdictionId`, ...).
 
 ### Removed
 - `JobStatusResponse.ID`, `Query`, `VerificationLevel`, `CreditsCharged` and `Result`. These were never

@@ -3,6 +3,7 @@ package bizverify
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"testing"
 )
@@ -179,5 +180,68 @@ func TestAccountRevokeKey(t *testing.T) {
 	err := client.Account.RevokeKey(context.Background(), "key_123")
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestAccountGetWebhookSecret(t *testing.T) {
+	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" || r.URL.Path != "/v1/account/webhook-secret" {
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+		if r.Header.Get("X-API-Key") != "test-key" {
+			t.Error("expected API key auth")
+		}
+		writeFixture(t, w, 200, "webhook-secret.json")
+	})
+	got, err := client.Account.GetWebhookSecret(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fixtureJSON(t, "webhook-secret.json")
+	if got.Secret != jstr(t, want, "secret") || got.CreatedAt != jstr(t, want, "created_at") {
+		t.Errorf("wrong secret: %+v", got)
+	}
+	if got.PreviousSecretExpiresAt != nil {
+		t.Errorf("expected nil previous expiry, got %v", *got.PreviousSecretExpiresAt)
+	}
+}
+
+func TestAccountRotateWebhookSecret(t *testing.T) {
+	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" || r.URL.Path != "/v1/account/webhook-secret/rotate" {
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+		}
+		if r.ContentLength > 0 {
+			t.Errorf("expected no request body, got %d bytes", r.ContentLength)
+		}
+		writeFixture(t, w, 200, "webhook-secret-rotated.json")
+	})
+	got, err := client.Account.RotateWebhookSecret(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fixtureJSON(t, "webhook-secret-rotated.json")
+	if got.Secret != jstr(t, want, "secret") {
+		t.Errorf("wrong secret: %+v", got)
+	}
+	if got.PreviousSecretExpiresAt == nil || *got.PreviousSecretExpiresAt != jstr(t, want, "previous_secret_expires_at") {
+		t.Errorf("wrong previous expiry: %v", got.PreviousSecretExpiresAt)
+	}
+}
+
+func TestAccountRotateWebhookSecretRateLimited(t *testing.T) {
+	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", "1800")
+		writeJSON(w, 429, map[string]interface{}{
+			"error": map[string]string{"code": "RATE_LIMIT_EXCEEDED", "message": "Too many requests"},
+		})
+	})
+	_, err := client.Account.RotateWebhookSecret(context.Background())
+	var rle *RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *RateLimitError, got %T: %v", err, err)
+	}
+	if rle.RetryAfter != 1800 {
+		t.Errorf("expected RetryAfter 1800, got %d", rle.RetryAfter)
 	}
 }
