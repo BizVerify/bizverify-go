@@ -153,17 +153,6 @@ var fixtureSearchResp = map[string]interface{}{
 	"credits_charged": float64(2),
 }
 
-var fixtureAccountResp = map[string]interface{}{
-	"id": "550e8400-e29b-41d4-a716-446655440000", "email": "test@example.com",
-	"email_verified": true, "plan": "free", "credit_balance": float64(100),
-	"api_keys": []interface{}{}, "created_at": "2026-01-01T00:00:00.000Z",
-}
-
-var fixtureUsageResp = map[string]interface{}{
-	"period_days": float64(30), "daily": []interface{}{},
-	"by_endpoint": []interface{}{}, "by_jurisdiction": []interface{}{},
-}
-
 var fixtureDataExportResp = map[string]interface{}{
 	"profile": map[string]interface{}{
 		"id": "550e8400-e29b-41d4-a716-446655440000", "email": "test@example.com",

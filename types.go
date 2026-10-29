@@ -239,9 +239,12 @@ type ApiKeyInfo struct {
 }
 
 type Account struct {
-	ID            string       `json:"id"`
-	Email         string       `json:"email"`
-	EmailVerified bool         `json:"email_verified"`
+	ID            string `json:"id"`
+	Email         string `json:"email"`
+	EmailVerified bool   `json:"email_verified"`
+	// PendingEmail is a requested new address awaiting confirmation via
+	// Account.ConfirmEmailChange, or nil.
+	PendingEmail  *string      `json:"pending_email"`
 	Plan          string       `json:"plan"`
 	CreditBalance int          `json:"credit_balance"`
 	APIKeys       []ApiKeyInfo `json:"api_keys"`
