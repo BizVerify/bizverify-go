@@ -111,6 +111,51 @@ if bv.IsIdempotencyConflict(err) {
 }
 ```
 
+### Verifying Webhooks
+
+When you set `WebhookURL` on `VerifyParams`, BizVerify POSTs the result to it. Every delivery
+is signed with your account's webhook secret (`client.Account.GetWebhookSecret`):
+
+- `X-BizVerify-Timestamp`: unix time in seconds
+- `X-BizVerify-Signature`: `v1=<hex>`, HMAC-SHA256 of `<timestamp>.<raw body>`. For 24 hours
+  after a secret rotation it carries a second `v1=` value made with the previous secret.
+
+Check both with `bv.VerifyWebhookSignature` before trusting the payload. It needs the **raw**
+request body: decoding the JSON and encoding it again changes the bytes and the signature
+will not match.
+
+```go
+http.HandleFunc("/hook", func(w http.ResponseWriter, r *http.Request) {
+    body, err := io.ReadAll(r.Body) // raw body bytes
+    if err != nil {
+        http.Error(w, "bad request", http.StatusBadRequest)
+        return
+    }
+    err = bv.VerifyWebhookSignature(
+        body,
+        r.Header.Get(bv.WebhookSignatureHeader),
+        r.Header.Get(bv.WebhookTimestampHeader),
+        os.Getenv("BIZVERIFY_WEBHOOK_SECRET"),
+        // bv.WithTolerance(5*time.Minute), // default
+    )
+    if err != nil { // bv.ErrWebhookMalformedHeader, ErrWebhookTimestampExpired or ErrWebhookNoMatchingSignature
+        http.Error(w, "invalid signature", http.StatusBadRequest)
+        return
+    }
+    var event struct {
+        Event    string `json:"event"` // verification.completed | verification.failed | verification.refunded
+        JobID    string `json:"job_id"`
+        EntityID string `json:"entity_id"` // set on verification.completed when an entity was matched
+    }
+    _ = json.Unmarshal(body, &event)
+    // Deliveries are at-least-once: dedupe on (event.JobID, event.Event).
+    w.WriteHeader(http.StatusOK)
+})
+```
+
+The helper accepts a delivery when any `v1` value matches, ignores unknown schemes, and
+compares in constant time.
+
 ### Search for Entities
 
 ```go
@@ -166,6 +211,9 @@ config, err := client.Config.Get(ctx)
 jurisdictions, err := client.Config.Jurisdictions(ctx)
 for _, j := range jurisdictions.Jurisdictions {
     fmt.Printf("%s: %s (deep=%v)\n", j.Code, j.Name, j.Capabilities.SupportsDeep)
+    // AlwaysAsync: a verification whose result is not already on record is
+    // always answered asynchronously (202 + job_id).
+    fmt.Println(j.Capabilities.AlwaysAsync, j.Capabilities.AvailableFields)
 }
 ```
 
@@ -180,6 +228,20 @@ fmt.Println(*account.PendingEmail) // "new@example.com"; account.Email is unchan
 
 account, err = client.Account.ConfirmEmailChange(ctx, "123456")
 fmt.Println(account.Email) // "new@example.com"
+```
+
+### Webhook Secret
+
+```go
+secret, err := client.Account.GetWebhookSecret(ctx) // created on first use
+fmt.Println(secret.Secret, secret.CreatedAt)
+
+// Replace it; the previous secret keeps signing until PreviousSecretExpiresAt (24 hours)
+rotated, err := client.Account.RotateWebhookSecret(ctx)
+var rateLimit *bv.RateLimitError
+if errors.As(err, &rateLimit) {
+    fmt.Printf("Rotation limit reached, retry after %ds\n", rateLimit.RetryAfter)
+}
 ```
 
 ### Error Handling
@@ -218,7 +280,7 @@ if err != nil {
 | `client.Verification` | `Verify()`, `VerifyAndWait()`, `GetStatus()` |
 | `client.Entities` | `Get()`, `History()` |
 | `client.Search` | `Find()`, `FindAll()` |
-| `client.Account` | `Get()`, `Usage()`, `DataExport()`, `UpdateEmail()`, `ConfirmEmailChange()`, `CreateKey()`, `RevokeKey()` |
+| `client.Account` | `Get()`, `Usage()`, `DataExport()`, `UpdateEmail()`, `ConfirmEmailChange()`, `GetWebhookSecret()`, `RotateWebhookSecret()`, `CreateKey()`, `RevokeKey()` |
 | `client.Billing` | `Get()`, `Purchase()` |
 | `client.Checker` | `Check()` |
 
