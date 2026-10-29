@@ -57,13 +57,33 @@ func (s *AccountService) DataExport(ctx context.Context) (*DataExport, error) {
 	return &resp, nil
 }
 
-// UpdateEmail updates the user's email address.
-func (s *AccountService) UpdateEmail(ctx context.Context, email string) (*MessageResponse, error) {
-	var resp MessageResponse
+// UpdateEmail requests an email address change. The new address is stored as
+// the account's PendingEmail and a 6-digit code is sent to it; the current
+// email stays active until the change is confirmed with ConfirmEmailChange.
+// Returns the full account (Email unchanged, PendingEmail set).
+func (s *AccountService) UpdateEmail(ctx context.Context, email string) (*Account, error) {
+	var resp Account
 	err := s.client.request(ctx, requestOptions{
 		method: "PATCH",
 		path:   "/v1/account",
 		body:   map[string]string{"email": email},
+		auth:   authAPIKey,
+	}, &resp)
+	if err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// ConfirmEmailChange confirms a pending email change with the 6-digit code sent
+// to the new address. On success the new address becomes the account email and
+// is marked verified. Returns the updated account.
+func (s *AccountService) ConfirmEmailChange(ctx context.Context, code string) (*Account, error) {
+	var resp Account
+	err := s.client.request(ctx, requestOptions{
+		method: "POST",
+		path:   "/v1/account/email/verify",
+		body:   map[string]string{"code": code},
 		auth:   authAPIKey,
 	}, &resp)
 	if err != nil {

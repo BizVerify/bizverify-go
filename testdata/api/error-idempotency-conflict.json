@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "IDEMPOTENCY_CONFLICT",
+    "message": "A request with this Idempotency-Key is already being processed.",
+    "suggestion": "Wait for the original request to finish, then retry. Once it completes, reusing the same Idempotency-Key replays the stored response."
+  }
+}

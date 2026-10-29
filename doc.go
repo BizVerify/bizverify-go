@@ -11,6 +11,14 @@
 //	    Jurisdiction: "us-fl",
 //	})
 //
+// Verify and wait for the final result (sync or async):
+//
+//	result, err := client.Verification.VerifyAndWait(ctx, bizverify.VerifyParams{
+//	    EntityName:   "Acme Inc",
+//	    Jurisdiction: "us-fl",
+//	}, nil)
+//	// result.Data, result.EntityID, result.VerificationLevel
+//
 // Search for entities:
 //
 //	resp, err := client.Search.Find(ctx, bizverify.SearchParams{

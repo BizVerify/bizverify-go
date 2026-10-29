@@ -84,10 +84,23 @@ type ConfigResponse struct {
 	Docs          interface{} `json:"docs"`
 }
 
+// JurisdictionCapabilities describes what a jurisdiction supports.
+type JurisdictionCapabilities struct {
+	CanSearch       bool     `json:"canSearch"`
+	CanGetEntity    bool     `json:"canGetEntity"`
+	SupportsQuick   bool     `json:"supportsQuick"`
+	SupportsDeep    bool     `json:"supportsDeep"`
+	AvailableFields []string `json:"availableFields"`
+}
+
+// JurisdictionInfo is one entry of GET /v1/jurisdictions.
 type JurisdictionInfo struct {
-	Code     string          `json:"code"`
-	Name     string          `json:"name"`
-	Features map[string]bool `json:"features"`
+	Code string `json:"code"`
+	Name string `json:"name"`
+	// Active reports whether the jurisdiction is currently available for
+	// verification. The list also includes registered but inactive ones.
+	Active       bool                     `json:"active"`
+	Capabilities JurisdictionCapabilities `json:"capabilities"`
 }
 
 type JurisdictionsResponse struct {
@@ -111,6 +124,9 @@ type VerifyParams struct {
 	VerificationLevel string `json:"verification_level,omitempty"`
 	ForceRefresh      *bool  `json:"force_refresh,omitempty"`
 	WebhookURL        string `json:"webhook_url,omitempty"`
+	// IdempotencyKey is sent as the Idempotency-Key header (max 128 chars), not
+	// in the body. When empty, Verify generates a UUID v4 per call.
+	IdempotencyKey string `json:"-"`
 }
 
 // VerificationReason explains why full verification was unavailable.
@@ -118,6 +134,37 @@ type VerifyParams struct {
 type VerificationReason struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+// VerificationData is the result object carried in `data` by a verify
+// response, a completed job status, and a VerificationResult. A quick result
+// fills Exists, Status, GoodStanding, EntityName and Jurisdiction; a deep
+// result also fills the remaining fields.
+type VerificationData struct {
+	Exists               bool             `json:"exists"`
+	Status               string           `json:"status"`
+	GoodStanding         *bool            `json:"good_standing"`
+	EntityName           string           `json:"entity_name"`
+	Jurisdiction         string           `json:"jurisdiction"`
+	EntityType           *string          `json:"entity_type,omitempty"`
+	FormationDate        *string          `json:"formation_date,omitempty"`
+	JurisdictionID       *string          `json:"jurisdiction_id,omitempty"`
+	RegisteredAgent      *RegisteredAgent `json:"registered_agent,omitempty"`
+	Officers             []Officer        `json:"officers,omitempty"`
+	PrincipalAddress     *Address         `json:"principal_address,omitempty"`
+	FilingHistorySummary []FilingSummary  `json:"filing_history_summary,omitempty"`
+}
+
+// decodeVerificationData decodes a raw `data` payload; nil when absent.
+func decodeVerificationData(raw json.RawMessage) (*VerificationData, error) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil, nil
+	}
+	var d VerificationData
+	if err := json.Unmarshal(raw, &d); err != nil {
+		return nil, err
+	}
+	return &d, nil
 }
 
 type VerifyResponse struct {
@@ -137,19 +184,72 @@ type VerifyResponse struct {
 	Reason *VerificationReason `json:"reason,omitempty"`
 }
 
+// Job status values returned by GetStatus.
+const (
+	JobStatusPending   = "pending"
+	JobStatusRunning   = "running"
+	JobStatusCompleted = "completed"
+	JobStatusFailed    = "failed"
+)
+
+// JobStatusResponse is the GET /v1/verify/status/:jobId response.
+//
+// Only Status is guaranteed. Older API deployments return just
+// {status, data?, error?, entityId?}; the other fields are filled when present.
+// EntityID is normalized from `entity_id`, falling back to the deprecated
+// camelCase `entityId` alias.
 type JobStatusResponse struct {
-	ID           string `json:"id"`
-	Status       string `json:"status"`
-	Jurisdiction string `json:"jurisdiction"`
-	Query        string `json:"query"`
-	// VerificationLevel echoes the tier the job was submitted at.
-	// One of "quick" (VerificationLevelQuick) or "deep" (VerificationLevelDeep).
-	VerificationLevel string          `json:"verification_level"`
-	CreditsCharged    int             `json:"credits_charged"`
-	Result            json.RawMessage `json:"result,omitempty"`
-	Error             *string         `json:"error,omitempty"`
-	CreatedAt         string          `json:"created_at"`
-	CompletedAt       *string         `json:"completed_at"`
+	JobID        string  `json:"job_id,omitempty"`
+	Status       string  `json:"status"`
+	Jurisdiction string  `json:"jurisdiction,omitempty"`
+	CreatedAt    string  `json:"created_at,omitempty"`
+	CompletedAt  *string `json:"completed_at,omitempty"`
+	// Data is the verification result (same quick/deep object as a synchronous
+	// verify's Data); present when Status is "completed".
+	Data json.RawMessage `json:"data,omitempty"`
+	// EntityID is the matched entity, present on a completed job with a match.
+	EntityID *string `json:"entity_id,omitempty"`
+	// Error is a human-readable failure message; present when Status is "failed".
+	Error *string `json:"error,omitempty"`
+	// CreditsRefunded reports whether credits were refunded for a failed job.
+	CreditsRefunded *bool `json:"credits_refunded,omitempty"`
+}
+
+// UnmarshalJSON decodes a job status, normalizing entity_id from the
+// deprecated `entityId` alias when needed.
+func (j *JobStatusResponse) UnmarshalJSON(b []byte) error {
+	type plain JobStatusResponse
+	var aux struct {
+		plain
+		LegacyEntityID *string `json:"entityId"`
+	}
+	if err := json.Unmarshal(b, &aux); err != nil {
+		return err
+	}
+	*j = JobStatusResponse(aux.plain)
+	if (j.EntityID == nil || *j.EntityID == "") && aux.LegacyEntityID != nil {
+		j.EntityID = aux.LegacyEntityID
+	}
+	return nil
+}
+
+// VerificationResult is the final outcome returned by VerifyAndWait, for both
+// synchronous (200) and async (202 + polling) verifications.
+type VerificationResult struct {
+	// Status is always "completed".
+	Status string `json:"status"`
+	// Data is the quick or deep verification result object.
+	Data json.RawMessage `json:"data,omitempty"`
+	// EntityID is the matched entity ID, when a match was found.
+	EntityID *string `json:"entity_id,omitempty"`
+	// VerificationLevel is the tier actually performed ("quick" or "deep").
+	VerificationLevel         string              `json:"verification_level"`
+	FullVerificationAvailable bool                `json:"full_verification_available"`
+	Reason                    *VerificationReason `json:"reason,omitempty"`
+	// JobID is set when the result was delivered through an async job.
+	JobID          *string `json:"job_id,omitempty"`
+	Cached         bool    `json:"cached"`
+	CreditsCharged int     `json:"credits_charged"`
 }
 
 type PollOptions struct {
@@ -229,9 +329,12 @@ type ApiKeyInfo struct {
 }
 
 type Account struct {
-	ID            string       `json:"id"`
-	Email         string       `json:"email"`
-	EmailVerified bool         `json:"email_verified"`
+	ID            string `json:"id"`
+	Email         string `json:"email"`
+	EmailVerified bool   `json:"email_verified"`
+	// PendingEmail is a requested new address awaiting confirmation via
+	// Account.ConfirmEmailChange, or nil.
+	PendingEmail  *string      `json:"pending_email"`
 	Plan          string       `json:"plan"`
 	CreditBalance int          `json:"credit_balance"`
 	APIKeys       []ApiKeyInfo `json:"api_keys"`
@@ -327,10 +430,40 @@ type BillingParams struct {
 	Offset *int
 }
 
+// Credit transaction types. The list may grow; Type is a plain string so
+// unknown values decode fine.
+const (
+	TransactionTypePurchase          = "purchase"
+	TransactionTypeDeduction         = "deduction"
+	TransactionTypeRefund            = "refund"
+	TransactionTypeFreeReplenishment = "free_replenishment"
+	TransactionTypeAdjustment        = "adjustment"
+)
+
+// CreditPackage is a purchasable credit package (see Billing.Purchase).
+type CreditPackage struct {
+	ID           string `json:"id"`
+	Credits      int    `json:"credits"`
+	PriceInCents int    `json:"priceInCents"`
+	Label        string `json:"label"`
+}
+
+// CreditTransaction is one ledger entry from GET /v1/billing.
+// Note the API uses camelCase keys for these entries.
+type CreditTransaction struct {
+	ID           string  `json:"id"`
+	Amount       int     `json:"amount"`
+	BalanceAfter int     `json:"balanceAfter"`
+	Type         string  `json:"type"`
+	Description  string  `json:"description"`
+	ReferenceID  *string `json:"referenceId"`
+	CreatedAt    string  `json:"createdAt"`
+}
+
 type BillingInfo struct {
-	Balance      int             `json:"balance"`
-	Packages     json.RawMessage `json:"packages"`
-	Transactions json.RawMessage `json:"transactions"`
+	Balance      int                 `json:"balance"`
+	Packages     []CreditPackage     `json:"packages"`
+	Transactions []CreditTransaction `json:"transactions"`
 }
 
 type PurchaseResponse struct {
@@ -351,4 +484,19 @@ type CheckerResponse struct {
 	Query        string          `json:"query"`
 	Jurisdiction string          `json:"jurisdiction"`
 	Total        int             `json:"total"`
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *VerifyResponse) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *JobStatusResponse) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
+}
+
+// DecodeData decodes Data into a VerificationData (nil when absent).
+func (r *VerificationResult) DecodeData() (*VerificationData, error) {
+	return decodeVerificationData(r.Data)
 }

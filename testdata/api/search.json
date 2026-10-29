@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "entity_name": "ACME",
+      "jurisdiction": "us-de",
+      "entity_type": "llc",
+      "status": "active",
+      "jurisdiction_id": "US-DE-ACME",
+      "confidence": 0.99
+    },
+    {
+      "entity_name": "ACME HOLDINGS",
+      "jurisdiction": "us-de",
+      "entity_type": "corporation",
+      "status": "dissolved",
+      "jurisdiction_id": "US-DE-ACME-HOLDINGS",
+      "confidence": 0.62
+    }
+  ],
+  "total": 2,
+  "limit": 50,
+  "offset": 0,
+  "jurisdictions_searched": [
+    "us-de"
+  ],
+  "jurisdictions_failed": [],
+  "credits_charged": 2
+}

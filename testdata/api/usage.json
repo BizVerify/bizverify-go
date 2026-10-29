@@ -1,0 +1,38 @@
+{
+  "period_days": 30,
+  "daily": [
+    {
+      "date": "2026-10-28T00:00:00.000Z",
+      "endpoint": "/v1/search",
+      "jurisdiction": "us-de",
+      "request_count": 1,
+      "credits_used": 2
+    },
+    {
+      "date": "2026-10-28T00:00:00.000Z",
+      "endpoint": "/v1/verify",
+      "jurisdiction": "us-de",
+      "request_count": 1,
+      "credits_used": 1
+    }
+  ],
+  "by_endpoint": [
+    {
+      "endpoint": "/v1/search",
+      "total_requests": 1,
+      "total_credits": 2
+    },
+    {
+      "endpoint": "/v1/verify",
+      "total_requests": 1,
+      "total_credits": 1
+    }
+  ],
+  "by_jurisdiction": [
+    {
+      "jurisdiction": "us-de",
+      "total_requests": 2,
+      "total_credits": 3
+    }
+  ]
+}

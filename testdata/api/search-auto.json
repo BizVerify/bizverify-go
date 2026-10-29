@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "entity_name": "ACME",
+      "jurisdiction": "us-de",
+      "entity_type": "llc",
+      "status": "active",
+      "jurisdiction_id": "US-DE-ACME",
+      "confidence": 0.99
+    },
+    {
+      "entity_name": "ACME",
+      "jurisdiction": "us-fl",
+      "entity_type": "llc",
+      "status": "active",
+      "jurisdiction_id": "US-FL-ACME",
+      "confidence": 0.99
+    },
+    {
+      "entity_name": "ACME",
+      "jurisdiction": "us-ri",
+      "entity_type": "llc",
+      "status": "active",
+      "jurisdiction_id": "US-RI-ACME",
+      "confidence": 0.91
+    },
+    {
+      "entity_name": "ACME HOLDINGS",
+      "jurisdiction": "us-de",
+      "entity_type": "corporation",
+      "status": "dissolved",
+      "jurisdiction_id": "US-DE-ACME-HOLDINGS",
+      "confidence": 0.62
+    },
+    {
+      "entity_name": "ACME HOLDINGS",
+      "jurisdiction": "us-fl",
+      "entity_type": "corporation",
+      "status": "dissolved",
+      "jurisdiction_id": "US-FL-ACME-HOLDINGS",
+      "confidence": 0.62
+    },
+    {
+      "entity_name": "ACME HOLDINGS",
+      "jurisdiction": "us-ri",
+      "entity_type": "corporation",
+      "status": "dissolved",
+      "jurisdiction_id": "US-RI-ACME-HOLDINGS",
+      "confidence": 0.62
+    }
+  ],
+  "total": 6,
+  "limit": 50,
+  "offset": 0,
+  "jurisdictions_searched": [
+    "us-de",
+    "us-ny",
+    "us-fl",
+    "us-ri"
+  ],
+  "jurisdictions_failed": [
+    "us-ny"
+  ],
+  "credits_charged": 6
+}

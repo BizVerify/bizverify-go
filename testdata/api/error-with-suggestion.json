@@ -1,0 +1,15 @@
+{
+  "error": {
+    "code": "JURISDICTION_NOT_SUPPORTED",
+    "message": "Jurisdiction 'us-zz' is not supported",
+    "details": {
+      "provided": "us-zz",
+      "suggestions": [
+        "us-al",
+        "us-ca",
+        "us-de"
+      ]
+    },
+    "suggestion": "Use GET /v1/jurisdictions for valid codes or GET /v1/config for the full list."
+  }
+}

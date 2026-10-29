@@ -12,17 +12,24 @@ func TestSearchFind(t *testing.T) {
 		if r.Method != "POST" || r.URL.Path != "/v1/search" {
 			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
 		}
-		writeJSON(w, 200, fixtureSearchResp)
+		writeFixture(t, w, 200, "search.json")
 	})
 	resp, err := client.Search.Find(context.Background(), SearchParams{EntityName: "Acme"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.Total != 1 {
+	want := fixtureJSON(t, "search.json")
+	if resp.Total != jint(t, want, "total") || len(resp.Results) != jlen(t, want, "results") {
 		t.Errorf("wrong total: %d", resp.Total)
 	}
-	if resp.Results[0].EntityName != "Acme Inc" {
-		t.Errorf("wrong name: %s", resp.Results[0].EntityName)
+	for i, r := range resp.Results {
+		if r.EntityName != jstr(t, want, "results", i, "entity_name") || r.Status != jstr(t, want, "results", i, "status") ||
+			r.EntityType != jstr(t, want, "results", i, "entity_type") {
+			t.Errorf("wrong result[%d]: %+v", i, r)
+		}
+	}
+	if len(resp.JurisdictionsSearched) != jlen(t, want, "jurisdictions_searched") {
+		t.Errorf("wrong jurisdictions_searched: %v", resp.JurisdictionsSearched)
 	}
 }
 

@@ -1,0 +1,441 @@
+{
+  "jurisdictions": {
+    "stats": {
+      "totalJurisdictions": 16,
+      "usStates": 15,
+      "countries": 1
+    },
+    "supported": {
+      "us": [
+        {
+          "name": "Alabama",
+          "code": "us-al",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress",
+              "placeOfFormation"
+            ]
+          }
+        },
+        {
+          "name": "California",
+          "code": "us-ca",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "formationDate",
+              "jurisdictionId",
+              "registeredAgent",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "Delaware",
+          "code": "us-de",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entity_name",
+              "entity_type",
+              "jurisdiction_id"
+            ]
+          }
+        },
+        {
+          "name": "Florida",
+          "code": "us-fl",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "Idaho",
+          "code": "us-id",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress",
+              "goodStanding"
+            ]
+          }
+        },
+        {
+          "name": "Kentucky",
+          "code": "us-ky",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress",
+              "officers"
+            ]
+          }
+        },
+        {
+          "name": "Massachusetts",
+          "code": "us-ma",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "Missouri",
+          "code": "us-mo",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent"
+            ]
+          }
+        },
+        {
+          "name": "New Jersey",
+          "code": "us-nj",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "New York",
+          "code": "us-ny",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "North Dakota",
+          "code": "us-nd",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "goodStanding"
+            ]
+          }
+        },
+        {
+          "name": "Oregon",
+          "code": "us-or",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress",
+              "officers"
+            ]
+          }
+        },
+        {
+          "name": "Rhode Island",
+          "code": "us-ri",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": false,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress",
+              "officers"
+            ]
+          }
+        },
+        {
+          "name": "Texas",
+          "code": "us-tx",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "jurisdictionId",
+              "entityType",
+              "status",
+              "goodStanding",
+              "formationDate",
+              "registeredAgent",
+              "officers",
+              "principalAddress"
+            ]
+          }
+        },
+        {
+          "name": "Wisconsin",
+          "code": "us-wi",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress"
+            ]
+          }
+        }
+      ],
+      "international": [
+        {
+          "name": "United Kingdom",
+          "code": "gb",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "formationDate",
+              "principalAddress",
+              "officers",
+              "filingHistory"
+            ]
+          }
+        }
+      ],
+      "comingSoon": [
+        {
+          "name": "Estonia",
+          "code": "ee"
+        },
+        {
+          "name": "Ireland",
+          "code": "ie"
+        },
+        {
+          "name": "Netherlands",
+          "code": "nl"
+        },
+        {
+          "name": "Sweden",
+          "code": "se"
+        },
+        {
+          "name": "Finland",
+          "code": "fi"
+        },
+        {
+          "name": "France",
+          "code": "fr"
+        }
+      ]
+    }
+  },
+  "checker": {
+    "jurisdictions": [
+      {
+        "label": "Delaware (US)",
+        "code": "us-de"
+      },
+      {
+        "label": "Florida (US)",
+        "code": "us-fl"
+      },
+      {
+        "label": "Texas (US)",
+        "code": "us-tx"
+      },
+      {
+        "label": "New Jersey (US)",
+        "code": "us-nj"
+      },
+      {
+        "label": "United Kingdom",
+        "code": "gb"
+      }
+    ]
+  },
+  "pricing": {
+    "creditCosts": {
+      "quick": 1,
+      "deep": 15,
+      "deepForceRefresh": 25,
+      "search": 2,
+      "entityHistory": 5,
+      "entityLookup": 0
+    },
+    "freeTier": {
+      "credits": 50,
+      "replenish": "monthly",
+      "rateLimit": "60 req/min"
+    },
+    "packages": [
+      {
+        "name": "Starter",
+        "credits": 100,
+        "price": "$8",
+        "pricePerCredit": "$0.08",
+        "highlighted": false
+      },
+      {
+        "name": "Pro",
+        "credits": 500,
+        "price": "$35",
+        "pricePerCredit": "$0.07",
+        "highlighted": true,
+        "badge": "Most Popular"
+      },
+      {
+        "name": "Business",
+        "credits": 2000,
+        "price": "$120",
+        "pricePerCredit": "$0.06",
+        "highlighted": false
+      },
+      {
+        "name": "Enterprise",
+        "credits": 10000,
+        "price": "$500",
+        "pricePerCredit": "$0.05",
+        "highlighted": false
+      }
+    ]
+  },
+  "features": {
+    "webhooks": true,
+    "pagination": true,
+    "asyncJobs": true
+  },
+  "rateLimits": {
+    "default": 60
+  },
+  "status": {
+    "api": "operational",
+    "lastUpdated": "2026-10-28T12:00:00.000Z"
+  },
+  "legal": {
+    "terms_url": "https://bizverify.co/terms",
+    "privacy_url": "https://bizverify.co/privacy",
+    "acceptable_use_url": "https://bizverify.co/acceptable-use",
+    "version": "2026.1"
+  },
+  "docs": {
+    "openapi": "/v1/openapi.json",
+    "interactive": "/reference"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "verification_level": "quick",
+  "full_verification_available": true,
+  "data": {
+    "exists": true,
+    "status": "active",
+    "good_standing": true,
+    "entity_name": "ACME HOLDINGS LLC",
+    "jurisdiction": "us-de"
+  },
+  "entity_id": "a1b2c3d4-0000-4000-8000-000000000001",
+  "cached": false,
+  "credits_charged": 1
+}

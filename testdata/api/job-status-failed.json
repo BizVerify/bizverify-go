@@ -1,0 +1,9 @@
+{
+  "job_id": "a1b2c3d4-0000-4000-8000-000000000001",
+  "status": "failed",
+  "jurisdiction": "us-ny",
+  "created_at": "2026-10-28T12:00:00.000Z",
+  "completed_at": "2026-10-28T12:00:30.000Z",
+  "error": "Verification could not be completed: the data source is temporarily unavailable.",
+  "credits_refunded": true
+}

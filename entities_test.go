@@ -12,17 +12,21 @@ func TestEntitiesGet(t *testing.T) {
 		if r.URL.Path != "/v1/entity/ent_123" {
 			t.Errorf("wrong path: %s", r.URL.Path)
 		}
-		writeJSON(w, 200, fixtureEntityResp)
+		writeFixture(t, w, 200, "entity.json")
 	})
 	entity, err := client.Entities.Get(context.Background(), "ent_123")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if entity.EntityName != "Acme Inc" {
-		t.Errorf("wrong name: %s", entity.EntityName)
+	want := fixtureJSON(t, "entity.json")
+	if entity.ID != jstr(t, want, "id") || entity.EntityName != jstr(t, want, "entity_name") || entity.Status != jstr(t, want, "status") {
+		t.Errorf("wrong entity: %+v", entity)
 	}
-	if entity.RegisteredAgent == nil || entity.RegisteredAgent.Name != "Agent Corp" {
+	if entity.RegisteredAgent == nil || entity.RegisteredAgent.Name != jstr(t, want, "registered_agent", "name") {
 		t.Error("wrong registered agent")
+	}
+	if entity.Snapshots == nil || *entity.Snapshots != jint(t, want, "snapshots") {
+		t.Errorf("wrong snapshots count: %v", entity.Snapshots)
 	}
 }
 
@@ -119,13 +123,13 @@ func TestEntitiesHistoryNoParams(t *testing.T) {
 		if r.URL.Path != "/v1/entity/ent_123/history" {
 			t.Errorf("wrong path: %s", r.URL.Path)
 		}
-		writeJSON(w, 200, fixtureHistoryResp)
+		writeFixture(t, w, 200, "entity-history.json")
 	})
 	resp, err := client.Entities.History(context.Background(), "ent_123", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.Total != 1 {
+	if resp.Total != jint(t, fixtureJSON(t, "entity-history.json"), "total") {
 		t.Errorf("wrong total: %d", resp.Total)
 	}
 }
@@ -138,7 +142,7 @@ func TestEntitiesHistoryWithParams(t *testing.T) {
 		if r.URL.Query().Get("offset") != "5" {
 			t.Errorf("expected offset=5, got %s", r.URL.Query().Get("offset"))
 		}
-		writeJSON(w, 200, fixtureHistoryResp)
+		writeFixture(t, w, 200, "entity-history.json")
 	})
 	client.Entities.History(context.Background(), "ent_123", &HistoryParams{
 		Limit: ptr(10), Offset: ptr(5),

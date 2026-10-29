@@ -61,7 +61,7 @@ client := bv.New(bv.WithAPIKey("bv_live_..."))
 client := bv.New(bv.WithAPIKey("bv_live_..."))
 ctx := context.Background()
 
-// Synchronous verification (cached result)
+// Single call: returns 200 "completed" with Data, or 202 "pending" with a JobID
 resp, err := client.Verification.Verify(ctx, bv.VerifyParams{
     EntityName:   "Acme Inc",
     Jurisdiction: "us-fl",
@@ -71,15 +71,44 @@ if err != nil {
 }
 fmt.Println(resp.Status, string(resp.Data))
 
-// Verify and wait for async job to complete
-job, err := client.Verification.VerifyAndWait(ctx, bv.VerifyParams{
-    EntityName:   "Acme Inc",
-    Jurisdiction: "us-fl",
+// Verify and wait: returns immediately for a synchronous result, otherwise
+// polls the async job until it completes.
+result, err := client.Verification.VerifyAndWait(ctx, bv.VerifyParams{
+    EntityName:        "Acme Inc",
+    Jurisdiction:      "us-fl",
+    VerificationLevel: bv.VerificationLevelDeep,
 }, nil)
 if err != nil {
     log.Fatal(err)
 }
-fmt.Println(job.Status, string(job.Result))
+fmt.Println(result.VerificationLevel, string(result.Data))
+if result.EntityID != nil {
+    fmt.Println("entity:", *result.EntityID)
+}
+
+// Poll a job yourself: the result is in job.Data once job.Status == "completed"
+job, err := client.Verification.GetStatus(ctx, "job-id")
+if err == nil && job.Status == bv.JobStatusCompleted {
+    fmt.Println(string(job.Data))
+}
+```
+
+#### Idempotency
+
+Every `Verify` call sends an `Idempotency-Key` header. If you don't set one, the SDK
+generates a UUID v4 per call and reuses it on automatic retries, so a retried request is
+never charged twice. Set `IdempotencyKey` yourself to make retries across calls or
+processes safe too (the API replays the original response for 24 hours):
+
+```go
+resp, err := client.Verification.Verify(ctx, bv.VerifyParams{
+    EntityName:     "Acme Inc",
+    Jurisdiction:   "us-fl",
+    IdempotencyKey: "order-1234-verify",
+})
+if bv.IsIdempotencyConflict(err) {
+    // The original request with this key is still running — retry shortly.
+}
 ```
 
 ### Search for Entities
@@ -136,8 +165,21 @@ config, err := client.Config.Get(ctx)
 // List available jurisdictions (no auth required)
 jurisdictions, err := client.Config.Jurisdictions(ctx)
 for _, j := range jurisdictions.Jurisdictions {
-    fmt.Printf("%s: %s\n", j.Code, j.Name)
+    fmt.Printf("%s: %s (deep=%v)\n", j.Code, j.Name, j.Capabilities.SupportsDeep)
 }
+```
+
+### Changing the Account Email
+
+Email changes are two-step: request the change, then confirm with the 6-digit code sent
+to the new address. The current email stays active until you confirm.
+
+```go
+account, err := client.Account.UpdateEmail(ctx, "new@example.com")
+fmt.Println(*account.PendingEmail) // "new@example.com"; account.Email is unchanged
+
+account, err = client.Account.ConfirmEmailChange(ctx, "123456")
+fmt.Println(account.Email) // "new@example.com"
 ```
 
 ### Error Handling
@@ -153,7 +195,8 @@ if err != nil {
 
     switch {
     case errors.As(err, &notFound):
-        fmt.Printf("Not found: %s (code=%s)\n", notFound.Message, notFound.Code)
+        // Every API error carries Code, Message, Details and an optional Suggestion.
+        fmt.Printf("Not found: %s (code=%s) %s\n", notFound.Message, notFound.Code, notFound.Suggestion)
     case errors.As(err, &noCredits):
         fmt.Println("Need more credits")
     case errors.As(err, &rateLimit):
@@ -175,7 +218,7 @@ if err != nil {
 | `client.Verification` | `Verify()`, `VerifyAndWait()`, `GetStatus()` |
 | `client.Entities` | `Get()`, `History()` |
 | `client.Search` | `Find()`, `FindAll()` |
-| `client.Account` | `Get()`, `Usage()`, `DataExport()`, `UpdateEmail()`, `CreateKey()`, `RevokeKey()` |
+| `client.Account` | `Get()`, `Usage()`, `DataExport()`, `UpdateEmail()`, `ConfirmEmailChange()`, `CreateKey()`, `RevokeKey()` |
 | `client.Billing` | `Get()`, `Purchase()` |
 | `client.Checker` | `Check()` |
 
@@ -185,7 +228,7 @@ if err != nil {
 client := bv.New(
     bv.WithAPIKey("bv_live_..."),          // API key authentication
     bv.WithBaseURL("https://..."),         // Custom base URL
-    bv.WithMaxRetries(2),                  // Retry on 5xx (default: 2)
+    bv.WithMaxRetries(2),                  // Retry on 5xx/network errors (default: 2)
     bv.WithTimeout(30 * time.Second),      // Request timeout (default: 30s)
     bv.WithHTTPClient(customHTTPClient),   // Custom http.Client
 )

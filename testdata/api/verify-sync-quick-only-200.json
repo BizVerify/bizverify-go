@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "verification_level": "quick",
+  "full_verification_available": false,
+  "reason": {
+    "code": "jurisdiction_quick_only",
+    "message": "This jurisdiction currently supports quick verification only. Deep verification is not available for this jurisdiction at this time."
+  },
+  "data": {
+    "exists": true,
+    "status": "active",
+    "good_standing": true,
+    "entity_name": "ACME CORPORATION",
+    "jurisdiction": "us-ri"
+  },
+  "entity_id": "a1b2c3d4-0000-4000-8000-000000000001",
+  "cached": false,
+  "credits_charged": 1
+}
