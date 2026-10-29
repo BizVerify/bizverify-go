@@ -20,9 +20,14 @@ All notable changes to this project are documented here. The format is based on
 - `JobFailedError.CreditsRefunded`.
 - `Account.ConfirmEmailChange(ctx, code)` (`POST /v1/account/email/verify`) and `Account.PendingEmail`.
 - `JurisdictionCapabilities` (`CanSearch`, `CanGetEntity`, `SupportsQuick`, `SupportsDeep`, `AvailableFields`).
+- `JurisdictionInfo.Active`: whether a jurisdiction from `GET /v1/jurisdictions` is currently available
+  (the list also includes inactive ones).
+- `VerificationData` and `DecodeData()` on `VerifyResponse`, `JobStatusResponse` and `VerificationResult`:
+  typed access to the quick/deep result in `Data`, including officers and their addresses.
 - Typed billing: `CreditPackage`, `CreditTransaction` and `TransactionType*` constants, including the new
   `adjustment` ledger type (`Type` stays a plain string, so new types decode).
-- Shared API contract fixtures in `testdata/api/`.
+- Shared API contract fixtures in `testdata/api/`, copied from the API's recorded responses; tests derive
+  their expectations from them and strictly decode every file into its model.
 
 ### Changed
 - BREAKING: `VerifyAndWait` returns `*VerificationResult` instead of `*JobStatusResponse`. A synchronous
