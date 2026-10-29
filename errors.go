@@ -2,6 +2,7 @@ package bizverify
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -13,7 +14,20 @@ type APIError struct {
 	Code       string      `json:"code"`
 	StatusCode int         `json:"status_code"`
 	Details    interface{} `json:"details,omitempty"`
+	// Suggestion is an optional, actionable hint from the API on how to resolve
+	// the error (e.g. which endpoint to call next). Empty when not provided.
+	Suggestion string `json:"suggestion,omitempty"`
 }
+
+// Error codes the SDK treats specially.
+const (
+	// ErrCodeIdempotencyConflict is returned (HTTP 409) when a request with the
+	// same Idempotency-Key is still being processed.
+	ErrCodeIdempotencyConflict = "IDEMPOTENCY_CONFLICT"
+	// ErrCodeUnexpectedResponse is returned when the API response does not have
+	// the shape the SDK needs (e.g. a pending verify without a job_id).
+	ErrCodeUnexpectedResponse = "UNEXPECTED_RESPONSE"
+)
 
 func (e *APIError) Error() string {
 	return fmt.Sprintf("bizverify: %s (code=%s, status=%d)", e.Message, e.Code, e.StatusCode)
@@ -33,10 +47,19 @@ type RateLimitError struct {
 	RetryAfter int
 }
 
+// JobFailedError is returned by VerifyAndWait when the async job fails.
 type JobFailedError struct {
 	*APIError
 	JobID string
+	// CreditsRefunded reports whether the job's credits were refunded, when the
+	// API says so (nil if the status response did not include it).
+	CreditsRefunded *bool
 }
+
+// IdempotencyConflictError is returned for a 409 IDEMPOTENCY_CONFLICT: a request
+// with the same Idempotency-Key is still in flight. Retry later with the same key
+// to receive the original response.
+type IdempotencyConflictError struct{ *ConflictError }
 
 func (e *AuthenticationError) Unwrap() error      { return e.APIError }
 func (e *AuthorizationError) Unwrap() error       { return e.APIError }
@@ -48,12 +71,24 @@ func (e *InternalError) Unwrap() error            { return e.APIError }
 func (e *TimeoutError) Unwrap() error             { return e.APIError }
 func (e *RateLimitError) Unwrap() error           { return e.APIError }
 func (e *JobFailedError) Unwrap() error           { return e.APIError }
+func (e *IdempotencyConflictError) Unwrap() error { return e.ConflictError }
+
+// IsIdempotencyConflict reports whether err is a 409 IDEMPOTENCY_CONFLICT error.
+func IsIdempotencyConflict(err error) bool {
+	var ice *IdempotencyConflictError
+	if errors.As(err, &ice) {
+		return true
+	}
+	var base *APIError
+	return errors.As(err, &base) && base.StatusCode == 409 && base.Code == ErrCodeIdempotencyConflict
+}
 
 type errorResponseBody struct {
 	ErrorData struct {
-		Code    string      `json:"code"`
-		Message string      `json:"message"`
-		Details interface{} `json:"details,omitempty"`
+		Code       string      `json:"code"`
+		Message    string      `json:"message"`
+		Details    interface{} `json:"details,omitempty"`
+		Suggestion string      `json:"suggestion,omitempty"`
 	} `json:"error"`
 }
 
@@ -68,6 +103,7 @@ func parseErrorResponse(statusCode int, body []byte, headers http.Header) error 
 		Code:       resp.ErrorData.Code,
 		StatusCode: statusCode,
 		Details:    resp.ErrorData.Details,
+		Suggestion: resp.ErrorData.Suggestion,
 	}
 
 	switch statusCode {
@@ -82,6 +118,9 @@ func parseErrorResponse(statusCode int, body []byte, headers http.Header) error 
 	case 404:
 		return &NotFoundError{APIError: base}
 	case 409:
+		if base.Code == ErrCodeIdempotencyConflict {
+			return &IdempotencyConflictError{ConflictError: &ConflictError{APIError: base}}
+		}
 		return &ConflictError{APIError: base}
 	case 429:
 		retryAfter := 0
