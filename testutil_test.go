@@ -99,36 +99,6 @@ var fixtureVerifyAccessResp = map[string]interface{}{
 	"label":   "my-key",
 }
 
-var fixtureMsgResp = map[string]interface{}{"message": "Success"}
-
-var fixtureVerifySyncResp = map[string]interface{}{
-	"status": "completed", "data": map[string]interface{}{"exists": true},
-	"entity_id": "ent_123", "cached": true, "credits_charged": float64(1),
-}
-
-var fixtureVerifyAsyncResp = map[string]interface{}{
-	"status": "pending", "job_id": "job_456", "cached": false, "credits_charged": float64(15),
-}
-
-var fixtureJobPendingResp = map[string]interface{}{
-	"id": "job_456", "status": "pending", "jurisdiction": "us-fl", "query": "Acme Inc",
-	"verification_level": "deep", "credits_charged": float64(15),
-	"created_at": "2026-01-01T00:00:00.000Z",
-}
-
-var fixtureJobCompletedResp = map[string]interface{}{
-	"id": "job_456", "status": "completed", "jurisdiction": "us-fl", "query": "Acme Inc",
-	"verification_level": "deep", "credits_charged": float64(15),
-	"result": map[string]interface{}{"exists": true},
-	"created_at": "2026-01-01T00:00:00.000Z", "completed_at": "2026-01-01T00:01:00.000Z",
-}
-
-var fixtureJobFailedResp = map[string]interface{}{
-	"id": "job_456", "status": "failed", "jurisdiction": "us-fl", "query": "Acme Inc",
-	"verification_level": "deep", "credits_charged": float64(15), "error": "Data source timeout",
-	"created_at": "2026-01-01T00:00:00.000Z", "completed_at": "2026-01-01T00:01:00.000Z",
-}
-
 var fixtureEntityResp = map[string]interface{}{
 	"id": "ent_123", "entity_name": "Acme Inc", "jurisdiction": "us-fl",
 	"entity_type": "corporation", "status": "active", "jurisdiction_id": "FL12345",

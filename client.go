@@ -41,6 +41,10 @@ type requestOptions struct {
 	body   interface{}
 	query  map[string]string
 	auth   authMode
+	// idempotencyKey, when set, is sent as the Idempotency-Key header on every
+	// attempt (so automatic retries reuse it) and makes a 409
+	// IDEMPOTENCY_CONFLICT retryable.
+	idempotencyKey string
 }
 
 func (c *httpClient) setAPIKey(apiKey string) {
@@ -94,6 +98,9 @@ func (c *httpClient) request(ctx context.Context, opts requestOptions, result in
 		}
 
 		c.setHeaders(req, opts.auth, bodyBytes != nil)
+		if opts.idempotencyKey != "" {
+			req.Header.Set("Idempotency-Key", opts.idempotencyKey)
+		}
 
 		resp, err := c.client.Do(req)
 		if err != nil {
@@ -135,7 +142,9 @@ func (c *httpClient) request(ctx context.Context, opts requestOptions, result in
 
 		if resp.StatusCode >= 400 {
 			apiErr := parseErrorResponse(resp.StatusCode, respBody, resp.Header)
-			if resp.StatusCode >= 500 && attempt < c.maxRetries {
+			retryable := resp.StatusCode >= 500 ||
+				(opts.idempotencyKey != "" && IsIdempotencyConflict(apiErr))
+			if retryable && attempt < c.maxRetries {
 				lastErr = apiErr
 				continue
 			}

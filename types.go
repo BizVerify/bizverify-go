@@ -121,6 +121,9 @@ type VerifyParams struct {
 	VerificationLevel string `json:"verification_level,omitempty"`
 	ForceRefresh      *bool  `json:"force_refresh,omitempty"`
 	WebhookURL        string `json:"webhook_url,omitempty"`
+	// IdempotencyKey is sent as the Idempotency-Key header (max 128 chars), not
+	// in the body. When empty, Verify generates a UUID v4 per call.
+	IdempotencyKey string `json:"-"`
 }
 
 // VerificationReason explains why full verification was unavailable.
@@ -147,19 +150,72 @@ type VerifyResponse struct {
 	Reason *VerificationReason `json:"reason,omitempty"`
 }
 
+// Job status values returned by GetStatus.
+const (
+	JobStatusPending   = "pending"
+	JobStatusRunning   = "running"
+	JobStatusCompleted = "completed"
+	JobStatusFailed    = "failed"
+)
+
+// JobStatusResponse is the GET /v1/verify/status/:jobId response.
+//
+// Only Status is guaranteed. Older API deployments return just
+// {status, data?, error?, entityId?}; the other fields are filled when present.
+// EntityID is normalized from `entity_id`, falling back to the deprecated
+// camelCase `entityId` alias.
 type JobStatusResponse struct {
-	ID           string `json:"id"`
-	Status       string `json:"status"`
-	Jurisdiction string `json:"jurisdiction"`
-	Query        string `json:"query"`
-	// VerificationLevel echoes the tier the job was submitted at.
-	// One of "quick" (VerificationLevelQuick) or "deep" (VerificationLevelDeep).
-	VerificationLevel string          `json:"verification_level"`
-	CreditsCharged    int             `json:"credits_charged"`
-	Result            json.RawMessage `json:"result,omitempty"`
-	Error             *string         `json:"error,omitempty"`
-	CreatedAt         string          `json:"created_at"`
-	CompletedAt       *string         `json:"completed_at"`
+	JobID        string  `json:"job_id,omitempty"`
+	Status       string  `json:"status"`
+	Jurisdiction string  `json:"jurisdiction,omitempty"`
+	CreatedAt    string  `json:"created_at,omitempty"`
+	CompletedAt  *string `json:"completed_at,omitempty"`
+	// Data is the verification result (same quick/deep object as a synchronous
+	// verify's Data); present when Status is "completed".
+	Data json.RawMessage `json:"data,omitempty"`
+	// EntityID is the matched entity, present on a completed job with a match.
+	EntityID *string `json:"entity_id,omitempty"`
+	// Error is a human-readable failure message; present when Status is "failed".
+	Error *string `json:"error,omitempty"`
+	// CreditsRefunded reports whether credits were refunded for a failed job.
+	CreditsRefunded *bool `json:"credits_refunded,omitempty"`
+}
+
+// UnmarshalJSON decodes a job status, normalizing entity_id from the
+// deprecated `entityId` alias when needed.
+func (j *JobStatusResponse) UnmarshalJSON(b []byte) error {
+	type plain JobStatusResponse
+	var aux struct {
+		plain
+		LegacyEntityID *string `json:"entityId"`
+	}
+	if err := json.Unmarshal(b, &aux); err != nil {
+		return err
+	}
+	*j = JobStatusResponse(aux.plain)
+	if (j.EntityID == nil || *j.EntityID == "") && aux.LegacyEntityID != nil {
+		j.EntityID = aux.LegacyEntityID
+	}
+	return nil
+}
+
+// VerificationResult is the final outcome returned by VerifyAndWait, for both
+// synchronous (200) and async (202 + polling) verifications.
+type VerificationResult struct {
+	// Status is always "completed".
+	Status string `json:"status"`
+	// Data is the quick or deep verification result object.
+	Data json.RawMessage `json:"data,omitempty"`
+	// EntityID is the matched entity ID, when a match was found.
+	EntityID *string `json:"entity_id,omitempty"`
+	// VerificationLevel is the tier actually performed ("quick" or "deep").
+	VerificationLevel         string              `json:"verification_level"`
+	FullVerificationAvailable bool                `json:"full_verification_available"`
+	Reason                    *VerificationReason `json:"reason,omitempty"`
+	// JobID is set when the result was delivered through an async job.
+	JobID          *string `json:"job_id,omitempty"`
+	Cached         bool    `json:"cached"`
+	CreditsCharged int     `json:"credits_charged"`
 }
 
 type PollOptions struct {

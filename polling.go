@@ -12,7 +12,21 @@ const (
 	defaultPollTimeout  = 60 * time.Second
 )
 
-func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse, opts *PollOptions) (*JobStatusResponse, error) {
+// resultFromSync builds a VerificationResult from a synchronous verify response.
+func resultFromSync(resp *VerifyResponse) *VerificationResult {
+	return &VerificationResult{
+		Status:                    "completed",
+		Data:                      resp.Data,
+		EntityID:                  resp.EntityID,
+		VerificationLevel:         resp.VerificationLevel,
+		FullVerificationAvailable: resp.FullVerificationAvailable,
+		Reason:                    resp.Reason,
+		Cached:                    resp.Cached,
+		CreditsCharged:            resp.CreditsCharged,
+	}
+}
+
+func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse, opts *PollOptions) (*VerificationResult, error) {
 	pollInterval := defaultPollInterval
 	timeout := defaultPollTimeout
 	var onStatusChange func(JobStatusResponse)
@@ -27,26 +41,28 @@ func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse,
 		onStatusChange = opts.OnStatusChange
 	}
 
-	if resp.Status == "completed" && resp.JobID != nil {
-		var status JobStatusResponse
-		err := c.request(ctx, requestOptions{
-			method: "GET",
-			path:   "/v1/verify/status/" + *resp.JobID,
-			auth:   authAPIKey,
-		}, &status)
-		if err != nil {
-			return nil, err
-		}
-		return &status, nil
+	// A synchronous result needs no polling.
+	if resp.Status == "completed" {
+		return resultFromSync(resp), nil
 	}
 
-	if resp.JobID == nil {
-		return nil, fmt.Errorf("bizverify: no job_id in verify response — cannot poll")
+	if resp.JobID == nil || *resp.JobID == "" {
+		return nil, &APIError{
+			Message: fmt.Sprintf("verify response has status %q but no job_id; cannot poll", resp.Status),
+			Code:    ErrCodeUnexpectedResponse,
+		}
 	}
 	jobID := *resp.JobID
 
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+
+	timeoutErr := func() error {
+		return &TimeoutError{APIError: &APIError{
+			Message: fmt.Sprintf("Polling timed out after %s for job %s", timeout, jobID),
+			Code:    "TIMEOUT",
+		}}
+	}
 
 	interval := pollInterval
 	var lastStatus string
@@ -60,10 +76,7 @@ func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse,
 		}, &status)
 		if err != nil {
 			if ctx.Err() != nil {
-				return nil, &TimeoutError{APIError: &APIError{
-					Message: fmt.Sprintf("Polling timed out after %s for job %s", timeout, jobID),
-					Code:    "TIMEOUT",
-				}}
+				return nil, timeoutErr()
 			}
 			return nil, err
 		}
@@ -73,28 +86,35 @@ func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse,
 			onStatusChange(status)
 		}
 
-		if status.Status == "completed" {
-			return &status, nil
-		}
-
-		if status.Status == "failed" {
+		switch status.Status {
+		case "completed":
+			return &VerificationResult{
+				Status:                    "completed",
+				Data:                      status.Data,
+				EntityID:                  status.EntityID,
+				VerificationLevel:         resp.VerificationLevel,
+				FullVerificationAvailable: resp.FullVerificationAvailable,
+				Reason:                    resp.Reason,
+				JobID:                     &jobID,
+				Cached:                    false,
+				CreditsCharged:            resp.CreditsCharged,
+			}, nil
+		case "failed":
 			errMsg := "Verification job failed"
-			if status.Error != nil {
+			if status.Error != nil && *status.Error != "" {
 				errMsg = *status.Error
 			}
 			return nil, &JobFailedError{
-				APIError: &APIError{Message: errMsg, Code: "JOB_FAILED"},
-				JobID: jobID,
+				APIError:        &APIError{Message: errMsg, Code: "JOB_FAILED", Details: status},
+				JobID:           jobID,
+				CreditsRefunded: status.CreditsRefunded,
 			}
 		}
 
 		select {
 		case <-time.After(interval):
 		case <-ctx.Done():
-			return nil, &TimeoutError{APIError: &APIError{
-				Message: fmt.Sprintf("Polling timed out after %s for job %s", timeout, jobID),
-				Code:    "TIMEOUT",
-			}}
+			return nil, timeoutErr()
 		}
 
 		newInterval := time.Duration(float64(interval) * 1.5)
