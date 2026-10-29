@@ -14,7 +14,7 @@ func TestConfigGet(t *testing.T) {
 		if r.Header.Get("X-API-Key") != "" {
 			t.Error("config endpoint should not send auth headers")
 		}
-		writeJSON(w, 200, fixtureConfigResp)
+		writeFixture(t, w, 200, "config.json")
 	})
 	// Clear API key to verify authNone is used
 	client.client.mu.Lock()
@@ -25,8 +25,22 @@ func TestConfigGet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.Jurisdictions == nil {
-		t.Error("expected jurisdictions to be set")
+	j, ok := resp.Jurisdictions.(map[string]interface{})
+	if !ok {
+		t.Fatalf("expected jurisdictions object, got %T", resp.Jurisdictions)
+	}
+	supported := j["supported"].(map[string]interface{})
+	us := supported["us"].([]interface{})
+	first := us[0].(map[string]interface{})
+	if first["code"] != "us-de" {
+		t.Errorf("wrong first us jurisdiction: %v", first)
+	}
+	if _, ok := first["capabilities"].(map[string]interface{}); !ok {
+		t.Error("expected capabilities object")
+	}
+	legal := resp.Legal.(map[string]interface{})
+	if legal["acceptable_use_url"] != "https://bizverify.co/acceptable-use" {
+		t.Errorf("wrong legal: %v", legal)
 	}
 }
 
@@ -35,19 +49,27 @@ func TestConfigJurisdictions(t *testing.T) {
 		if r.Method != "GET" || r.URL.Path != "/v1/jurisdictions" {
 			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
 		}
-		writeJSON(w, 200, fixtureJurisdictionsResp)
+		writeFixture(t, w, 200, "jurisdictions.json")
 	})
 	resp, err := client.Config.Jurisdictions(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(resp.Jurisdictions) != 1 {
-		t.Errorf("expected 1 jurisdiction, got %d", len(resp.Jurisdictions))
+	if len(resp.Jurisdictions) != 3 {
+		t.Fatalf("expected 3 jurisdictions, got %d", len(resp.Jurisdictions))
 	}
-	if resp.Jurisdictions[0].Code != "us-fl" {
-		t.Errorf("wrong jurisdiction code: %s", resp.Jurisdictions[0].Code)
+	fl := resp.Jurisdictions[0]
+	if fl.Code != "us-fl" || fl.Name != "Florida" {
+		t.Errorf("wrong jurisdiction: %+v", fl)
 	}
-	if resp.Jurisdictions[0].Name != "Florida" {
-		t.Errorf("wrong jurisdiction name: %s", resp.Jurisdictions[0].Name)
+	if fl.Capabilities.CanSearch || !fl.Capabilities.CanGetEntity || !fl.Capabilities.SupportsQuick || !fl.Capabilities.SupportsDeep {
+		t.Errorf("wrong capabilities: %+v", fl.Capabilities)
+	}
+	if len(fl.Capabilities.AvailableFields) != 8 {
+		t.Errorf("wrong available fields: %v", fl.Capabilities.AvailableFields)
+	}
+	de := resp.Jurisdictions[1]
+	if !de.Capabilities.CanSearch || de.Capabilities.SupportsDeep {
+		t.Errorf("wrong us-de capabilities: %+v", de.Capabilities)
 	}
 }

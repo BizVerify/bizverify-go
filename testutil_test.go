@@ -194,23 +194,3 @@ var fixtureCheckerResp = map[string]interface{}{
 	}},
 	"query": "Acme", "jurisdiction": "us-fl", "total": float64(1),
 }
-
-var fixtureConfigResp = map[string]interface{}{
-	"jurisdictions": map[string]interface{}{"us-fl": map[string]interface{}{"name": "Florida"}},
-	"checker":       map[string]interface{}{},
-	"pricing":       map[string]interface{}{},
-	"features":      map[string]interface{}{},
-	"rateLimits":    map[string]interface{}{},
-	"status":        map[string]interface{}{},
-	"legal":         map[string]interface{}{},
-	"docs":          map[string]interface{}{},
-}
-
-var fixtureJurisdictionsResp = map[string]interface{}{
-	"jurisdictions": []interface{}{
-		map[string]interface{}{
-			"code": "us-fl", "name": "Florida",
-			"features": map[string]interface{}{"search": true, "details": true},
-		},
-	},
-}

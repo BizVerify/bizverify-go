@@ -84,10 +84,20 @@ type ConfigResponse struct {
 	Docs          interface{} `json:"docs"`
 }
 
+// JurisdictionCapabilities describes what a jurisdiction supports.
+type JurisdictionCapabilities struct {
+	CanSearch       bool     `json:"canSearch"`
+	CanGetEntity    bool     `json:"canGetEntity"`
+	SupportsQuick   bool     `json:"supportsQuick"`
+	SupportsDeep    bool     `json:"supportsDeep"`
+	AvailableFields []string `json:"availableFields"`
+}
+
+// JurisdictionInfo is one entry of GET /v1/jurisdictions.
 type JurisdictionInfo struct {
-	Code     string          `json:"code"`
-	Name     string          `json:"name"`
-	Features map[string]bool `json:"features"`
+	Code         string                   `json:"code"`
+	Name         string                   `json:"name"`
+	Capabilities JurisdictionCapabilities `json:"capabilities"`
 }
 
 type JurisdictionsResponse struct {
