@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format is based on
   status with code `UNKNOWN`, instead of a bare `*APIError`.
 - `Account.DataExport` works for accounts with verification jobs. It returned a decode error, because
   `DataExportJob.Query` was a `string`. It is now a `json.RawMessage` holding the submitted request.
+- `SearchIterator` (`Search.FindAll`) advances in `Next`, like `bufio.Scanner`. It advanced in `Value`, so a loop that
+  did not call `Value` never ended, and one that called it twice skipped results or panicked. The usual loop is
+  unchanged.
 
 ## 0.3.0 — 2026-10-29
 

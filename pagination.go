@@ -10,7 +10,8 @@ type SearchIterator struct {
 	params    SearchParams
 	ctx       context.Context
 	buffer    []SearchResult
-	bufferIdx int
+	bufferIdx int // the next result to return
+	current   SearchResult
 	offset    int
 	total     int
 	done      bool
@@ -26,13 +27,15 @@ func newSearchIterator(ctx context.Context, c *httpClient, params SearchParams) 
 	}
 }
 
-// Next advances the iterator to the next result. Returns false when iteration is complete or on error.
+// Next advances the iterator to the next result, which Value then returns. It returns false when iteration is
+// complete or on error.
 func (it *SearchIterator) Next() bool {
 	if it.done || it.err != nil {
 		return false
 	}
 
 	if it.bufferIdx < len(it.buffer) {
+		it.advance()
 		return true
 	}
 
@@ -69,14 +72,19 @@ func (it *SearchIterator) Next() bool {
 		return false
 	}
 
+	it.advance()
 	return true
 }
 
-// Value returns the current search result.
-func (it *SearchIterator) Value() SearchResult {
-	r := it.buffer[it.bufferIdx]
+func (it *SearchIterator) advance() {
+	it.current = it.buffer[it.bufferIdx]
 	it.bufferIdx++
-	return r
+}
+
+// Value returns the result that the last call to Next advanced to. It does not advance the iterator, so it can be
+// called any number of times, or not at all. Before the first call to Next it returns a zero SearchResult.
+func (it *SearchIterator) Value() SearchResult {
+	return it.current
 }
 
 // Err returns the error encountered during iteration, if any.
