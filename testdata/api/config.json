@@ -1,9 +1,9 @@
 {
   "jurisdictions": {
     "stats": {
-      "totalJurisdictions": 21,
-      "usStates": 18,
-      "countries": 3
+      "totalJurisdictions": 28,
+      "usStates": 20,
+      "countries": 8
     },
     "supported": {
       "us": [
@@ -106,6 +106,28 @@
               "entityName",
               "entityType",
               "jurisdictionId"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "District of Columbia",
+          "code": "us-dc",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "registeredAgent",
+              "principalAddress",
+              "filingHistory"
             ],
             "alwaysAsync": false
           }
@@ -246,7 +268,6 @@
             "availableFields": [
               "entityName",
               "entityType",
-              "status",
               "jurisdictionId",
               "formationDate",
               "principalAddress"
@@ -311,6 +332,26 @@
               "registeredAgent",
               "principalAddress",
               "officers"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Pennsylvania",
+          "code": "us-pa",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "jurisdictionId",
+              "formationDate",
+              "officers",
+              "principalAddress"
             ],
             "alwaysAsync": false
           }
@@ -432,8 +473,115 @@
               "entityName",
               "entityType",
               "status",
+              "goodStanding",
               "jurisdictionId",
               "formationDate",
+              "principalAddress",
+              "filingHistory"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Norway",
+          "code": "no",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "officers",
+              "principalAddress"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Czechia",
+          "code": "cz",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "officers",
+              "principalAddress"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Finland",
+          "code": "fi",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "principalAddress"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Latvia",
+          "code": "lv",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "officers",
+              "principalAddress",
+              "filingHistory"
+            ],
+            "alwaysAsync": false
+          }
+        },
+        {
+          "name": "Slovakia",
+          "code": "sk",
+          "capabilities": {
+            "search": true,
+            "entityLookup": true,
+            "supportsQuick": true,
+            "supportsDeep": true,
+            "availableFields": [
+              "entityName",
+              "entityType",
+              "status",
+              "goodStanding",
+              "jurisdictionId",
+              "formationDate",
+              "officers",
               "principalAddress",
               "filingHistory"
             ],
@@ -453,10 +601,6 @@
         {
           "name": "Sweden",
           "code": "se"
-        },
-        {
-          "name": "Finland",
-          "code": "fi"
         }
       ]
     }

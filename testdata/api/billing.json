@@ -80,6 +80,15 @@
       "description": "quick verification: Usage Test LLC (us-de)",
       "referenceId": "a1b2c3d4-0000-4000-8000-000000000009",
       "createdAt": "2026-10-28T12:00:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000010",
+      "amount": 50,
+      "balanceAfter": 50,
+      "type": "free_replenishment",
+      "description": "Free credits for a new account",
+      "referenceId": null,
+      "createdAt": "2026-10-28T12:00:00.000Z"
     }
   ]
 }

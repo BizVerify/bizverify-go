@@ -61,5 +61,6 @@
   "jurisdictions_failed": [
     "us-ny"
   ],
+  "jurisdictions_incomplete": [],
   "credits_charged": 6
 }

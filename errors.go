@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 )
 
 // APIError is the base error type for all BizVerify API errors.
@@ -17,13 +20,50 @@ type APIError struct {
 	// Suggestion is an optional, actionable hint from the API on how to resolve
 	// the error (e.g. which endpoint to call next). Empty when not provided.
 	Suggestion string `json:"suggestion,omitempty"`
+	// RetryAfter is the number of seconds to wait before trying again, when the
+	// API says so (429 and some 503 responses). 0 when not provided.
+	RetryAfter int `json:"retry_after,omitempty"`
+
+	// hasRetryAfter tells "0 seconds" from "not provided".
+	hasRetryAfter bool
 }
 
-// Error codes the SDK treats specially.
+// Error codes you are most likely to branch on (compare with APIError.Code).
+// The list is not exhaustive: Code is a plain string and may hold others.
 const (
+	// ErrCodeEntityNotFound (404): a verification completed and no business
+	// matches (charged), or an unknown entity ID.
+	ErrCodeEntityNotFound = "ENTITY_NOT_FOUND"
+	// ErrCodeAbsenceUnconfirmed (422): nothing matches, but the available records
+	// cannot prove that the business does not exist. Not a "not found". Refunded.
+	// Retrying the same name does not change the result.
+	ErrCodeAbsenceUnconfirmed = "ABSENCE_UNCONFIRMED"
+	// ErrCodeTooManyMatches (422): too many businesses match the name to identify
+	// one. Refunded. Use the full legal name.
+	ErrCodeTooManyMatches = "TOO_MANY_MATCHES"
+	// ErrCodeDataSourceUnavailable (503): temporarily unavailable, not charged.
+	// RetryAfter says when to try again, if known.
+	ErrCodeDataSourceUnavailable = "DATA_SOURCE_UNAVAILABLE"
+	// ErrCodeDataSourceTimeout (504): no answer in time. Not charged.
+	ErrCodeDataSourceTimeout = "DATA_SOURCE_TIMEOUT"
+	// ErrCodeJurisdictionNotSupported (400): unknown jurisdiction, or one that is
+	// not available right now.
+	ErrCodeJurisdictionNotSupported = "JURISDICTION_NOT_SUPPORTED"
 	// ErrCodeIdempotencyConflict is returned (HTTP 409) when a request with the
-	// same Idempotency-Key is still being processed.
+	// same Idempotency-Key is still being processed. Retryable.
 	ErrCodeIdempotencyConflict = "IDEMPOTENCY_CONFLICT"
+	// ErrCodeIdempotencyKeyReused (422): this Idempotency-Key was already used
+	// with a different request body. Use a new key.
+	ErrCodeIdempotencyKeyReused = "IDEMPOTENCY_KEY_REUSED"
+	// ErrCodeInsufficientCredits (402): the credit balance is too low.
+	ErrCodeInsufficientCredits = "INSUFFICIENT_CREDITS"
+	// ErrCodePaymentsUnavailable (503): checkout is temporarily unavailable. You
+	// were not charged; try again later.
+	ErrCodePaymentsUnavailable = "PAYMENTS_UNAVAILABLE"
+	// ErrCodeRateLimitExceeded (429): too many requests. See RetryAfter.
+	ErrCodeRateLimitExceeded = "RATE_LIMIT_EXCEEDED"
+	// ErrCodeEmailNotVerified (403): verify the account's email address first.
+	ErrCodeEmailNotVerified = "EMAIL_NOT_VERIFIED"
 	// ErrCodeUnexpectedResponse is returned when the API response does not have
 	// the shape the SDK needs (e.g. a pending verify without a job_id).
 	ErrCodeUnexpectedResponse = "UNEXPECTED_RESPONSE"
@@ -35,7 +75,12 @@ func (e *APIError) Error() string {
 
 type AuthenticationError struct{ *APIError }
 type AuthorizationError struct{ *APIError }
+
+// ValidationError is a 400 or 422: the request cannot succeed as sent, so it is
+// never retried. Check Code: a 422 can also be the outcome of a lookup
+// (ErrCodeAbsenceUnconfirmed, ErrCodeTooManyMatches).
 type ValidationError struct{ *APIError }
+
 type NotFoundError struct{ *APIError }
 type InsufficientCreditsError struct{ *APIError }
 type ConflictError struct{ *APIError }
@@ -92,10 +137,38 @@ type errorResponseBody struct {
 	} `json:"error"`
 }
 
+// parseRetryAfter returns the seconds to wait, from the Retry-After header
+// (seconds or an HTTP date), else from details.retry_after_seconds, which carries
+// the same number. ok is false when neither is present.
+func parseRetryAfter(headers http.Header, details interface{}) (seconds int, ok bool) {
+	if h := strings.TrimSpace(headers.Get("Retry-After")); h != "" {
+		if v, err := strconv.Atoi(h); err == nil && v >= 0 {
+			return v, true
+		}
+		if at, err := http.ParseTime(h); err == nil {
+			return int(math.Max(0, math.Ceil(time.Until(at).Seconds()))), true
+		}
+	}
+	if d, isMap := details.(map[string]interface{}); isMap {
+		if v, isNumber := d["retry_after_seconds"].(float64); isNumber && v >= 0 {
+			return int(math.Ceil(v)), true
+		}
+	}
+	return 0, false
+}
+
 func parseErrorResponse(statusCode int, body []byte, headers http.Header) error {
 	var resp errorResponseBody
 	if err := json.Unmarshal(body, &resp); err != nil {
-		return &APIError{Message: "Unknown error", Code: "UNKNOWN", StatusCode: statusCode}
+		// Not a JSON error body (e.g. a gateway error page): the status still
+		// picks the error type.
+		resp = errorResponseBody{}
+	}
+	if resp.ErrorData.Code == "" {
+		resp.ErrorData.Code = "UNKNOWN"
+	}
+	if resp.ErrorData.Message == "" {
+		resp.ErrorData.Message = "Unknown error"
 	}
 
 	base := &APIError{
@@ -123,15 +196,11 @@ func parseErrorResponse(statusCode int, body []byte, headers http.Header) error 
 		}
 		return &ConflictError{APIError: base}
 	case 429:
-		retryAfter := 0
-		if ra := headers.Get("Retry-After"); ra != "" {
-			if v, err := strconv.Atoi(ra); err == nil {
-				retryAfter = v
-			}
-		}
-		return &RateLimitError{APIError: base, RetryAfter: retryAfter}
+		base.RetryAfter, base.hasRetryAfter = parseRetryAfter(headers, base.Details)
+		return &RateLimitError{APIError: base, RetryAfter: base.RetryAfter}
 	default:
 		if statusCode >= 500 {
+			base.RetryAfter, base.hasRetryAfter = parseRetryAfter(headers, base.Details)
 			return &InternalError{APIError: base}
 		}
 		return base

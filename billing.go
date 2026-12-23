@@ -34,7 +34,10 @@ func (s *BillingService) Get(ctx context.Context, params *BillingParams) (*Billi
 	return &resp, nil
 }
 
-// Purchase initiates a credit package purchase via Stripe.
+// Purchase initiates a credit package purchase via Stripe, limited to 10 checkout
+// sessions per hour per account. It returns an *InternalError with code
+// ErrCodePaymentsUnavailable when checkout is temporarily unavailable: you were
+// not charged, try again later.
 func (s *BillingService) Purchase(ctx context.Context, packageID string) (*PurchaseResponse, error) {
 	var resp PurchaseResponse
 	err := s.client.request(ctx, requestOptions{

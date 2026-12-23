@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -17,6 +18,8 @@ const (
 	defaultBaseURL    = "https://api.bizverify.co"
 	defaultTimeout    = 30 * time.Second
 	defaultMaxRetries = 2
+	// maxBackoff is the longest wait before an automatic retry.
+	maxBackoff = 4 * time.Second
 )
 
 type authMode int
@@ -76,12 +79,8 @@ func (c *httpClient) request(ctx context.Context, opts requestOptions, result in
 
 	for attempt := 0; attempt <= c.maxRetries; attempt++ {
 		if attempt > 0 {
-			delay := time.Duration(1000*(1<<(attempt-1))) * time.Millisecond
-			if delay > 4*time.Second {
-				delay = 4 * time.Second
-			}
 			select {
-			case <-time.After(delay):
+			case <-time.After(retryDelay(attempt, lastErr)):
 			case <-ctx.Done():
 				return &TimeoutError{APIError: &APIError{Message: ctx.Err().Error(), Code: "TIMEOUT", StatusCode: 0}}
 			}
@@ -142,9 +141,7 @@ func (c *httpClient) request(ctx context.Context, opts requestOptions, result in
 
 		if resp.StatusCode >= 400 {
 			apiErr := parseErrorResponse(resp.StatusCode, respBody, resp.Header)
-			retryable := resp.StatusCode >= 500 ||
-				(opts.idempotencyKey != "" && IsIdempotencyConflict(apiErr))
-			if retryable && attempt < c.maxRetries {
+			if isRetryable(apiErr, opts.idempotencyKey != "") && attempt < c.maxRetries {
 				lastErr = apiErr
 				continue
 			}
@@ -163,6 +160,48 @@ func (c *httpClient) request(ctx context.Context, opts requestOptions, result in
 		return lastErr
 	}
 	return &APIError{Message: "Request failed", Code: "UNKNOWN", StatusCode: 0}
+}
+
+// isRetryable reports whether a failed attempt may be repeated automatically.
+//
+// Retried: 5xx, a 429 that says when to come back and, for keyed requests, 409
+// IDEMPOTENCY_CONFLICT (the original attempt is still in flight). Not retried:
+// anything whose Retry-After is longer than maxBackoff (the error carries it as
+// RetryAfter), and PAYMENTS_UNAVAILABLE, because every checkout attempt counts
+// towards an hourly limit.
+func isRetryable(err error, keyed bool) bool {
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) {
+		return false
+	}
+	switch {
+	case apiErr.RetryAfter > int(maxBackoff/time.Second):
+		return false
+	case apiErr.Code == ErrCodePaymentsUnavailable:
+		return false
+	case apiErr.StatusCode >= 500:
+		return true
+	case apiErr.StatusCode == http.StatusTooManyRequests:
+		return apiErr.hasRetryAfter
+	default:
+		return keyed && IsIdempotencyConflict(err)
+	}
+}
+
+// retryDelay is the exponential backoff before the given attempt (1, 2, ...), or
+// the API's Retry-After when that is longer.
+func retryDelay(attempt int, lastErr error) time.Duration {
+	delay := maxBackoff
+	if attempt < 3 {
+		delay = time.Second << (attempt - 1)
+	}
+	var apiErr *APIError
+	if errors.As(lastErr, &apiErr) {
+		if wait := time.Duration(apiErr.RetryAfter) * time.Second; wait > delay {
+			delay = wait
+		}
+	}
+	return delay
 }
 
 func (c *httpClient) buildURL(path string, query map[string]string) string {

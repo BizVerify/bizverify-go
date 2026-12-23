@@ -22,7 +22,9 @@ func (s *SearchService) Find(ctx context.Context, params SearchParams) (*SearchR
 	return &resp, nil
 }
 
-// FindAll returns an iterator that auto-paginates through all search results.
+// FindAll returns an iterator that auto-paginates through all search results. It
+// yields businesses only: use Find when you need JurisdictionsFailed or
+// JurisdictionsIncomplete.
 func (s *SearchService) FindAll(ctx context.Context, params SearchParams) *SearchIterator {
 	return newSearchIterator(ctx, s.client, params)
 }

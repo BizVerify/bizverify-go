@@ -111,6 +111,9 @@ if bv.IsIdempotencyConflict(err) {
 }
 ```
 
+Use a new key for every distinct request: a key reused with different parameters is refused with
+`422 IDEMPOTENCY_KEY_REUSED`.
+
 ### Verifying Webhooks
 
 When you set `WebhookURL` on `VerifyParams`, BizVerify POSTs the result to it. Every delivery
@@ -167,6 +170,8 @@ resp, err := client.Search.Find(ctx, bv.SearchParams{
 for _, r := range resp.Results {
     fmt.Println(r.EntityName, r.Confidence)
 }
+fmt.Println(resp.JurisdictionsFailed)     // no answer for these, not charged
+fmt.Println(resp.JurisdictionsIncomplete) // more businesses match than are listed: use a more complete name
 
 // Auto-paginate through all results
 iter := client.Search.FindAll(ctx, bv.SearchParams{EntityName: "Acme"})
@@ -178,6 +183,12 @@ if err := iter.Err(); err != nil {
     log.Fatal(err)
 }
 ```
+
+`FindAll` yields businesses only. Use `Find` when you need to know whether a jurisdiction failed or has
+more matches than are listed.
+
+`GoodStanding` on an entity or a verification result is a `*bool`. `nil` means that it is not stated, so do
+not treat it as `false`.
 
 ### Response Metadata (Credits & Rate Limits)
 
@@ -249,25 +260,55 @@ if errors.As(err, &rateLimit) {
 ```go
 import "errors"
 
-entity, err := client.Entities.Get(ctx, "ent_nonexistent")
-if err != nil {
-    var notFound *bv.NotFoundError
-    var noCredits *bv.InsufficientCreditsError
-    var rateLimit *bv.RateLimitError
-
+resp, err := client.Verification.Verify(ctx, bv.VerifyParams{
+    EntityName:   "Acme Inc",
+    Jurisdiction: "us-fl",
+})
+var apiErr *bv.APIError // matches every API error
+if errors.As(err, &apiErr) {
     switch {
-    case errors.As(err, &notFound):
-        // Every API error carries Code, Message, Details and an optional Suggestion.
-        fmt.Printf("Not found: %s (code=%s) %s\n", notFound.Message, notFound.Code, notFound.Suggestion)
-    case errors.As(err, &noCredits):
-        fmt.Println("Need more credits")
-    case errors.As(err, &rateLimit):
-        fmt.Printf("Rate limited, retry after %ds\n", rateLimit.RetryAfter)
+    case apiErr.Code == bv.ErrCodeEntityNotFound:
+        fmt.Println("No such business in this jurisdiction")
+    case apiErr.Code == bv.ErrCodeAbsenceUnconfirmed:
+        fmt.Println("No match, but this does not prove that the business does not exist")
+    case apiErr.Code == bv.ErrCodeTooManyMatches:
+        fmt.Println("Use the full legal name, including its suffix")
+    case apiErr.Code == bv.ErrCodeInsufficientCredits:
+        fmt.Println("Need more credits:", apiErr.Suggestion)
+    case apiErr.RetryAfter > 0:
+        fmt.Printf("Try again in %ds\n", apiErr.RetryAfter)
     default:
         log.Fatal(err)
     }
 }
 ```
+
+Every API error carries `Code`, `Message`, `StatusCode`, `Details`, an optional `Suggestion` and an optional
+`RetryAfter` in seconds. You can also match by type: `*ValidationError` (400, 422), `*AuthenticationError`
+(401), `*InsufficientCreditsError` (402), `*AuthorizationError` (403), `*NotFoundError` (404),
+`*ConflictError` (409), `*RateLimitError` (429), `*InternalError` (5xx), `*TimeoutError` and
+`*JobFailedError`.
+
+These codes need a decision rather than a retry:
+
+| Code | Status | Meaning | What to do |
+|------|--------|---------|------------|
+| `ENTITY_NOT_FOUND` | 404 | The verification completed and nothing matches (charged) | Check the name and the jurisdiction |
+| `ABSENCE_UNCONFIRMED` | 422 | Nothing matches, but the available records cannot prove that the business does not exist (refunded) | Do not report it as "not found". Check the exact legal name or list similar names with `Search.Find` |
+| `TOO_MANY_MATCHES` | 422 | Too many businesses match to identify one (refunded) | Use the full legal name, including its suffix |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | The key was already used with different parameters | Use a new key |
+| `PAYMENTS_UNAVAILABLE` | 503 | Checkout is temporarily unavailable (not charged) | Try again later |
+
+An asynchronous verification that ends this way returns `*JobFailedError`. It carries the same message, but
+`Code` is `JOB_FAILED`.
+
+### Automatic Retries
+
+Network errors, 5xx responses and `409 IDEMPOTENCY_CONFLICT` are retried up to `WithMaxRetries` times, waiting
+1, 2, then at most 4 seconds. When a 429 or 503 carries `Retry-After`, the SDK waits that long instead. If that
+is more than 4 seconds it does not retry: the error is returned at once with `RetryAfter` set, so you can
+schedule the next attempt. Other 4xx responses, a 429 without `Retry-After` and `PAYMENTS_UNAVAILABLE` are never
+retried.
 
 ## API Reference
 
@@ -290,7 +331,7 @@ if err != nil {
 client := bv.New(
     bv.WithAPIKey("bv_live_..."),          // API key authentication
     bv.WithBaseURL("https://..."),         // Custom base URL
-    bv.WithMaxRetries(2),                  // Retry on 5xx/network errors (default: 2)
+    bv.WithMaxRetries(2),                  // Automatic retries, see above (default: 2)
     bv.WithTimeout(30 * time.Second),      // Request timeout (default: 30s)
     bv.WithHTTPClient(customHTTPClient),   // Custom http.Client
 )

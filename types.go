@@ -130,7 +130,9 @@ type VerifyParams struct {
 	ForceRefresh      *bool  `json:"force_refresh,omitempty"`
 	WebhookURL        string `json:"webhook_url,omitempty"`
 	// IdempotencyKey is sent as the Idempotency-Key header (max 128 chars), not
-	// in the body. When empty, Verify generates a UUID v4 per call.
+	// in the body. When empty, Verify generates a UUID v4 per call. Use a new key
+	// for every distinct request: a key reused with a different body is refused
+	// with 422 IDEMPOTENCY_KEY_REUSED.
 	IdempotencyKey string `json:"-"`
 }
 
@@ -144,7 +146,8 @@ type VerificationReason struct {
 // VerificationData is the result object carried in `data` by a verify
 // response, a completed job status, and a VerificationResult. A quick result
 // fills Exists, Status, GoodStanding, EntityName and Jurisdiction; a deep
-// result also fills the remaining fields.
+// result also fills the remaining fields. A nil GoodStanding means not stated: do
+// not read it as false.
 type VerificationData struct {
 	Exists               bool             `json:"exists"`
 	Status               string           `json:"status"`
@@ -270,7 +273,7 @@ type Entity struct {
 	EntityType           string           `json:"entity_type"`
 	Status               string           `json:"status"`
 	JurisdictionID       *string          `json:"jurisdiction_id"`
-	GoodStanding         *bool            `json:"good_standing"`
+	GoodStanding         *bool            `json:"good_standing"` // nil: not stated
 	FormationDate        *string          `json:"formation_date"`
 	RegisteredAgent      *RegisteredAgent `json:"registered_agent"`
 	Officers             []Officer        `json:"officers"`
@@ -314,14 +317,23 @@ type SearchResult struct {
 	Confidence     float64 `json:"confidence"`
 }
 
+// SearchResponse is the POST /v1/search response. Check JurisdictionsFailed and
+// JurisdictionsIncomplete before you treat Results as the full picture.
 type SearchResponse struct {
 	Results               []SearchResult `json:"results"`
 	Total                 int            `json:"total"`
 	Limit                 int            `json:"limit"`
 	Offset                int            `json:"offset"`
 	JurisdictionsSearched []string       `json:"jurisdictions_searched"`
-	JurisdictionsFailed   []string       `json:"jurisdictions_failed"`
-	CreditsCharged        int            `json:"credits_charged"`
+	// JurisdictionsFailed lists jurisdictions where the search could not be
+	// completed. Not charged. Empty Results say nothing about these.
+	JurisdictionsFailed []string `json:"jurisdictions_failed"`
+	// JurisdictionsIncomplete lists jurisdictions where more businesses match the
+	// name than Results lists, none of them a close match. Charged as usual.
+	// Search again with a more complete name to narrow the list. Empty when the
+	// API does not report it.
+	JurisdictionsIncomplete []string `json:"jurisdictions_incomplete"`
+	CreditsCharged          int      `json:"credits_charged"`
 }
 
 type ApiKeyInfo struct {

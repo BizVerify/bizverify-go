@@ -177,7 +177,6 @@
         "availableFields": [
           "entityName",
           "entityType",
-          "status",
           "jurisdictionId",
           "formationDate",
           "principalAddress"
@@ -229,18 +228,64 @@
     },
     {
       "code": "fi",
-      "name": "Finland (PRH)",
-      "active": false,
+      "name": "Finland",
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
         "supportsQuick": true,
-        "supportsDeep": false,
+        "supportsDeep": true,
         "availableFields": [
           "entityName",
           "entityType",
           "status",
+          "goodStanding",
+          "jurisdictionId",
           "formationDate",
+          "principalAddress"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "no",
+      "name": "Norway",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "officers",
+          "principalAddress"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "cz",
+      "name": "Czechia",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "officers",
           "principalAddress"
         ],
         "alwaysAsync": false
@@ -259,6 +304,7 @@
           "entityName",
           "entityType",
           "status",
+          "goodStanding",
           "jurisdictionId",
           "formationDate",
           "principalAddress",
@@ -310,7 +356,7 @@
     {
       "code": "us-pa",
       "name": "Pennsylvania",
-      "active": false,
+      "active": true,
       "capabilities": {
         "canSearch": true,
         "canGetEntity": true,
@@ -322,11 +368,10 @@
           "status",
           "jurisdictionId",
           "formationDate",
-          "registeredAgent",
-          "principalAddress",
-          "goodStanding"
+          "officers",
+          "principalAddress"
         ],
-        "alwaysAsync": true
+        "alwaysAsync": false
       }
     },
     {
@@ -610,6 +655,29 @@
           "formationDate",
           "registeredAgent",
           "officers",
+          "principalAddress",
+          "filingHistory"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "us-dc",
+      "name": "District of Columbia",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "registeredAgent",
           "principalAddress",
           "filingHistory"
         ],
@@ -1206,6 +1274,52 @@
           "status",
           "formationDate",
           "principalAddress"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "lv",
+      "name": "Latvia",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "officers",
+          "principalAddress",
+          "filingHistory"
+        ],
+        "alwaysAsync": false
+      }
+    },
+    {
+      "code": "sk",
+      "name": "Slovakia",
+      "active": true,
+      "capabilities": {
+        "canSearch": true,
+        "canGetEntity": true,
+        "supportsQuick": true,
+        "supportsDeep": true,
+        "availableFields": [
+          "entityName",
+          "entityType",
+          "status",
+          "goodStanding",
+          "jurisdictionId",
+          "formationDate",
+          "officers",
+          "principalAddress",
+          "filingHistory"
         ],
         "alwaysAsync": false
       }

@@ -3,6 +3,32 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.4.0 — 2026-12-23
+
+### Added
+- `SearchResponse.JurisdictionsIncomplete`: jurisdictions where more businesses match the name than
+  `Results` lists, none of them a close match. Search again with a more complete name. It is empty when
+  the API does not send the field.
+- `ErrCode*` constants for the error codes you are most likely to branch on, including the new
+  `ErrCodeAbsenceUnconfirmed`, `ErrCodeTooManyMatches` and `ErrCodeIdempotencyKeyReused` (422, never
+  retried) and `ErrCodePaymentsUnavailable` (503).
+- `APIError.RetryAfter` (seconds), available on every error type and filled for 429 and for 503
+  responses that say when to try again. It also accepts an HTTP date in `Retry-After` and falls back to
+  `details.retry_after_seconds`.
+
+### Changed
+- Automatic retries follow `Retry-After` on 429 and 503. Up to 4 seconds (the longest backoff) the SDK
+  waits that long and retries. When it is longer, the SDK does not retry and returns the error at once
+  with `RetryAfter` set. Before, `Retry-After` on a 503 was ignored and a 429 was never retried. A 429
+  without `Retry-After` is still not retried.
+- `PAYMENTS_UNAVAILABLE` from `Billing.Purchase` is not retried automatically, because every attempt
+  counts towards the limit of 10 checkout sessions per hour.
+- Contract fixtures updated to the current API responses (28 active jurisdictions).
+
+### Fixed
+- An error response whose body is not JSON (e.g. a gateway error page) returns the error type for its
+  status with code `UNKNOWN`, instead of a bare `*APIError`.
+
 ## 0.3.0 — 2026-10-29
 
 ### Added
