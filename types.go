@@ -429,13 +429,14 @@ type DataExportTransaction struct {
 }
 
 type DataExportJob struct {
-	ID             string  `json:"id"`
-	Jurisdiction   string  `json:"jurisdiction"`
-	Query          string  `json:"query"`
-	Status         string  `json:"status"`
-	CreditsCharged int     `json:"credits_charged"`
-	CreatedAt      string  `json:"created_at"`
-	CompletedAt    *string `json:"completed_at"`
+	ID           string `json:"id"`
+	Jurisdiction string `json:"jurisdiction"`
+	// Query is the verification request as submitted, a JSON object.
+	Query          json.RawMessage `json:"query"`
+	Status         string          `json:"status"`
+	CreditsCharged int             `json:"credits_charged"`
+	CreatedAt      string          `json:"created_at"`
+	CompletedAt    *string         `json:"completed_at"`
 }
 
 type DataExport struct {

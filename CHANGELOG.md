@@ -18,7 +18,7 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 - Automatic retries follow `Retry-After` on 429 and 503. Up to 4 seconds (the longest backoff) the SDK
-  waits that long and retries. When it is longer, the SDK does not retry and returns the error at once
+  waits at least that long and retries. When it is longer, the SDK does not retry and returns the error at once
   with `RetryAfter` set. Before, `Retry-After` on a 503 was ignored and a 429 was never retried. A 429
   without `Retry-After` is still not retried.
 - `PAYMENTS_UNAVAILABLE` from `Billing.Purchase` is not retried automatically, because every attempt
@@ -28,6 +28,8 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 - An error response whose body is not JSON (e.g. a gateway error page) returns the error type for its
   status with code `UNKNOWN`, instead of a bare `*APIError`.
+- `Account.DataExport` works for accounts with verification jobs. It returned a decode error, because
+  `DataExportJob.Query` was a `string`. It is now a `json.RawMessage` holding the submitted request.
 
 ## 0.3.0 — 2026-10-29
 

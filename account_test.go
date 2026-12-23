@@ -105,6 +105,16 @@ func TestAccountDataExport(t *testing.T) {
 	if export.Profile.Email != "test@example.com" {
 		t.Errorf("wrong email: %s", export.Profile.Email)
 	}
+	if len(export.VerificationJobs) != 1 {
+		t.Fatalf("want 1 job, got %d", len(export.VerificationJobs))
+	}
+	var query map[string]string
+	if err := json.Unmarshal(export.VerificationJobs[0].Query, &query); err != nil {
+		t.Fatal(err)
+	}
+	if query["entity_name"] != "Acme Inc" {
+		t.Errorf("wrong query: %v", query)
+	}
 }
 
 func TestAccountUpdateEmail(t *testing.T) {

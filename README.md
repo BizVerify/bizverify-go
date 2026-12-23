@@ -305,7 +305,7 @@ An asynchronous verification that ends this way returns `*JobFailedError`. It ca
 ### Automatic Retries
 
 Network errors, 5xx responses and `409 IDEMPOTENCY_CONFLICT` are retried up to `WithMaxRetries` times, waiting
-1, 2, then at most 4 seconds. When a 429 or 503 carries `Retry-After`, the SDK waits that long instead. If that
+1, 2, then at most 4 seconds. When a 429 or 503 carries `Retry-After`, the SDK waits at least that long. If that
 is more than 4 seconds it does not retry: the error is returned at once with `RetryAfter` set, so you can
 schedule the next attempt. Other 4xx responses, a 429 without `Retry-After` and `PAYMENTS_UNAVAILABLE` are never
 retried.
