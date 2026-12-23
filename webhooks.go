@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"math"
 	"strconv"
@@ -21,6 +22,38 @@ const (
 	// delivery timestamp and the receiver's clock.
 	DefaultWebhookTolerance = 300 * time.Second
 )
+
+// Values of WebhookEvent.Event.
+const (
+	WebhookEventCompleted = "verification.completed"
+	WebhookEventFailed    = "verification.failed"
+	// WebhookEventRefunded: the job's credits were refunded after the fact.
+	WebhookEventRefunded = "verification.refunded"
+)
+
+// WebhookEvent is the JSON body of a webhook delivery. Check the signature with
+// VerifyWebhookSignature before you decode it.
+type WebhookEvent struct {
+	Event        string `json:"event"`
+	JobID        string `json:"job_id"`
+	Jurisdiction string `json:"jurisdiction"`
+	// EntityName is the name you submitted.
+	EntityName string `json:"entity_name"`
+	// Status is "completed", "failed" or "refunded".
+	Status string `json:"status"`
+	// EntityID is set on completed and refunded events when an entity was matched.
+	EntityID *string `json:"entity_id,omitempty"`
+	// Data is the quick or deep result object, on completed events.
+	Data json.RawMessage `json:"data,omitempty"`
+	// Error is a human-readable failure message, on failed events.
+	Error *string `json:"error,omitempty"`
+	// ErrorCode is set on failed events, with the same value as
+	// JobStatusResponse.ErrorCode.
+	ErrorCode       *string `json:"error_code,omitempty"`
+	CreditsCharged  int     `json:"credits_charged"`
+	CreditsRefunded bool    `json:"credits_refunded"`
+	CompletedAt     string  `json:"completed_at"`
+}
 
 // Errors returned by VerifyWebhookSignature. Every non-nil error means the
 // delivery must be rejected; compare with errors.Is to tell them apart.

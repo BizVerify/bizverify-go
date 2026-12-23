@@ -156,3 +156,13 @@ func TestVerifyWebhookSignatureMalformed(t *testing.T) {
 		}
 	}
 }
+
+func TestWebhookEventDecodes(t *testing.T) {
+	var event WebhookEvent
+	strictDecode(t, "verification.failed", []byte(`{"event":"verification.failed","job_id":"job_1","jurisdiction":"us-fl",
+		"entity_name":"Acme Corporation","status":"failed","error":"No matching entity found","error_code":"ENTITY_NOT_FOUND",
+		"credits_charged":1,"credits_refunded":false,"completed_at":"2026-10-28T12:00:30.000Z"}`), &event)
+	if event.Event != WebhookEventFailed || event.ErrorCode == nil || *event.ErrorCode != ErrCodeEntityNotFound {
+		t.Errorf("wrong event: %+v", event)
+	}
+}

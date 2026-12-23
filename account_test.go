@@ -96,24 +96,28 @@ func TestAccountUsageNoDays(t *testing.T) {
 
 func TestAccountDataExport(t *testing.T) {
 	client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, 200, fixtureDataExportResp)
+		writeFixture(t, w, 200, "account-data-export.json")
 	})
 	export, err := client.Account.DataExport(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if export.Profile.Email != "test@example.com" {
+	want := fixtureJSON(t, "account-data-export.json")
+	if export.Profile.Email != jstr(t, want, "profile", "email") {
 		t.Errorf("wrong email: %s", export.Profile.Email)
 	}
-	if len(export.VerificationJobs) != 1 {
-		t.Fatalf("want 1 job, got %d", len(export.VerificationJobs))
+	if len(export.APIKeys) != jlen(t, want, "api_keys") || len(export.CreditTransactions) != jlen(t, want, "credit_transactions") ||
+		len(export.VerificationJobs) != jlen(t, want, "verification_jobs") || len(export.UsageStats) != jlen(t, want, "usage_stats") {
+		t.Fatalf("lost entries: %+v", export)
 	}
-	var query map[string]string
+	var query struct {
+		EntityName string `json:"entity_name"`
+	}
 	if err := json.Unmarshal(export.VerificationJobs[0].Query, &query); err != nil {
 		t.Fatal(err)
 	}
-	if query["entity_name"] != "Acme Inc" {
-		t.Errorf("wrong query: %v", query)
+	if query.EntityName != jstr(t, want, "verification_jobs", 0, "query", "entity_name") {
+		t.Errorf("wrong query: %+v", query)
 	}
 }
 

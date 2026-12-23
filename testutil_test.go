@@ -164,25 +164,6 @@ var fixtureSearchResp = map[string]interface{}{
 	"credits_charged": float64(2),
 }
 
-var fixtureDataExportResp = map[string]interface{}{
-	"profile": map[string]interface{}{
-		"id": "550e8400-e29b-41d4-a716-446655440000", "email": "test@example.com",
-		"email_verified": true, "plan": "free", "credit_balance": float64(100),
-		"terms_accepted_at": nil, "terms_version": nil, "created_at": "2026-01-01T00:00:00.000Z",
-	},
-	"api_keys": []interface{}{}, "credit_transactions": []interface{}{},
-	"verification_jobs": []interface{}{
-		map[string]interface{}{
-			"id": "3f6c2b0e-5d1a-4c1e-9a53-0d7b6c1f2a10", "jurisdiction": "us-fl",
-			// The API sends the submitted request as an object, not a string.
-			"query":  map[string]interface{}{"entity_name": "Acme Inc", "jurisdiction": "us-fl"},
-			"status": "completed", "credits_charged": float64(1),
-			"created_at": "2026-01-01T00:00:00.000Z", "completed_at": "2026-01-01T00:00:14.000Z",
-		},
-	},
-	"usage_stats": []interface{}{},
-}
-
 var fixtureCreateKeyResp = map[string]interface{}{
 	"id": "key_123", "key": "bv_live_newkey", "prefix": "bv_live_new",
 	"label": "My Key", "message": "Store this API key securely. It will not be shown again.",

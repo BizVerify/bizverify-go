@@ -145,12 +145,15 @@ http.HandleFunc("/hook", func(w http.ResponseWriter, r *http.Request) {
         http.Error(w, "invalid signature", http.StatusBadRequest)
         return
     }
-    var event struct {
-        Event    string `json:"event"` // verification.completed | verification.failed | verification.refunded
-        JobID    string `json:"job_id"`
-        EntityID string `json:"entity_id"` // set on verification.completed when an entity was matched
+    var event bv.WebhookEvent
+    if err := json.Unmarshal(body, &event); err != nil {
+        http.Error(w, "bad request", http.StatusBadRequest)
+        return
     }
-    _ = json.Unmarshal(body, &event)
+    if event.Event == bv.WebhookEventFailed && event.ErrorCode != nil {
+        log.Println("verification failed:", *event.ErrorCode)
+    }
+    // event.EntityID is set on verification.completed when an entity was matched.
     // Deliveries are at-least-once: dedupe on (event.JobID, event.Event).
     w.WriteHeader(http.StatusOK)
 })
@@ -296,11 +299,14 @@ These codes need a decision rather than a retry:
 | `ENTITY_NOT_FOUND` | 404 | The verification completed and nothing matches (charged) | Check the name and the jurisdiction |
 | `ABSENCE_UNCONFIRMED` | 422 | Nothing matches, but the available records cannot prove that the business does not exist (refunded) | Do not report it as "not found". Check the exact legal name or list similar names with `Search.Find` |
 | `TOO_MANY_MATCHES` | 422 | Too many businesses match to identify one (refunded) | Use the full legal name, including its suffix |
+| `RECORD_DETAILS_UNAVAILABLE` | 422 | The business has no detailed record, so a deep verification cannot be completed (refunded) | Request a `quick` verification |
 | `IDEMPOTENCY_KEY_REUSED` | 422 | The key was already used with different parameters | Use a new key |
 | `PAYMENTS_UNAVAILABLE` | 503 | Checkout is temporarily unavailable (not charged) | Try again later |
 
-An asynchronous verification that ends this way returns `*JobFailedError`. It carries the same message, but
-`Code` is `JOB_FAILED`.
+An asynchronous verification that ends without a result returns `*JobFailedError` from `VerifyAndWait`. Its
+`Code` is the same code a synchronous `Verify` answers with, so one `switch` on `apiErr.Code` handles both.
+`Code` is `JOB_FAILED` when the API sends none (older API versions, and jobs that failed before codes were
+recorded). When you poll with `GetStatus`, read `ErrorCode`. Treat a code you do not know as a general failure.
 
 ### Automatic Retries
 

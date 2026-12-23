@@ -219,6 +219,11 @@ type JobStatusResponse struct {
 	EntityID *string `json:"entity_id,omitempty"`
 	// Error is a human-readable failure message; present when Status is "failed".
 	Error *string `json:"error,omitempty"`
+	// ErrorCode says why the job failed, as the code a synchronous Verify would
+	// have answered with (compare with the ErrCode constants). It is nil for a job
+	// that failed before codes were recorded and on older API versions. Treat an
+	// unknown code as a general failure.
+	ErrorCode *string `json:"error_code,omitempty"`
 	// CreditsRefunded reports whether credits were refunded for a failed job.
 	CreditsRefunded *bool `json:"credits_refunded,omitempty"`
 }

@@ -10,20 +10,28 @@ All notable changes to this project are documented here. The format is based on
   `Results` lists, none of them a close match. Search again with a more complete name. It is empty when
   the API does not send the field.
 - `ErrCode*` constants for the error codes you are most likely to branch on, including the new
-  `ErrCodeAbsenceUnconfirmed`, `ErrCodeTooManyMatches` and `ErrCodeIdempotencyKeyReused` (422, never
-  retried) and `ErrCodePaymentsUnavailable` (503).
+  `ErrCodeAbsenceUnconfirmed`, `ErrCodeTooManyMatches`, `ErrCodeRecordDetailsUnavailable` and
+  `ErrCodeIdempotencyKeyReused` (422, never retried) and `ErrCodePaymentsUnavailable` (503).
 - `APIError.RetryAfter` (seconds), available on every error type and filled for 429 and for 503
   responses that say when to try again. It also accepts an HTTP date in `Retry-After` and falls back to
   `details.retry_after_seconds`.
+- `JobStatusResponse.ErrorCode`: why a job failed, as the code a synchronous `Verify` would have answered
+  with. It is nil for jobs that failed before codes were recorded.
+- `WebhookEvent`, the type of the webhook payload, and `WebhookEvent*` constants for its `Event` field.
+  Failed events carry `ErrorCode`.
 
 ### Changed
+- `JobFailedError.Code` is the job's error code, for example `ENTITY_NOT_FOUND` or `TOO_MANY_MATCHES`. It was
+  always `JOB_FAILED` (now also `ErrCodeJobFailed`), which is used only when the API sends no code. If you
+  compare `Code` with `JOB_FAILED`, match `*JobFailedError` with `errors.As` instead.
 - Automatic retries follow `Retry-After` on 429 and 503. Up to 4 seconds (the longest backoff) the SDK
   waits at least that long and retries. When it is longer, the SDK does not retry and returns the error at once
   with `RetryAfter` set. Before, `Retry-After` on a 503 was ignored and a 429 was never retried. A 429
   without `Retry-After` is still not retried.
 - `PAYMENTS_UNAVAILABLE` from `Billing.Purchase` is not retried automatically, because every attempt
   counts towards the limit of 10 checkout sessions per hour.
-- Contract fixtures updated to the current API responses (28 active jurisdictions).
+- Contract fixtures updated to the current API responses (28 active jurisdictions) and extended with the
+  account data export.
 
 ### Fixed
 - An error response whose body is not JSON (e.g. a gateway error page) returns the error type for its

@@ -104,8 +104,12 @@ func pollUntilComplete(ctx context.Context, c *httpClient, resp *VerifyResponse,
 			if status.Error != nil && *status.Error != "" {
 				errMsg = *status.Error
 			}
+			code := ErrCodeJobFailed
+			if status.ErrorCode != nil && *status.ErrorCode != "" {
+				code = *status.ErrorCode
+			}
 			return nil, &JobFailedError{
-				APIError:        &APIError{Message: errMsg, Code: "JOB_FAILED", Details: status},
+				APIError:        &APIError{Message: errMsg, Code: code, Details: status},
 				JobID:           jobID,
 				CreditsRefunded: status.CreditsRefunded,
 			}

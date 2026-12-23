@@ -1,0 +1,93 @@
+{
+  "profile": {
+    "id": "a1b2c3d4-0000-4000-8000-000000000001",
+    "email": "user3@example.com",
+    "email_verified": true,
+    "plan": "free",
+    "credit_balance": 49,
+    "terms_accepted_at": null,
+    "terms_version": null,
+    "created_at": "2026-10-28T12:00:00.000Z"
+  },
+  "api_keys": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000002",
+      "label": "e2e",
+      "prefix": "a1b2c3d4",
+      "rate_limit": 60,
+      "is_active": true,
+      "created_at": "2026-10-28T12:00:00.000Z",
+      "revoked_at": null
+    }
+  ],
+  "credit_transactions": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000003",
+      "amount": 1,
+      "balance_after": 49,
+      "type": "refund",
+      "description": "Refund: verification job a1b2c3d4-0000-4000-8000-000000000004 could not be completed",
+      "reference_id": "a1b2c3d4-0000-4000-8000-000000000004",
+      "created_at": "2026-10-28T12:00:30.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000005",
+      "amount": -1,
+      "balance_after": 48,
+      "type": "deduction",
+      "description": "quick verification: Export Failure LLC (us-ny)",
+      "reference_id": "a1b2c3d4-0000-4000-8000-000000000006",
+      "created_at": "2026-10-28T12:00:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000007",
+      "amount": -1,
+      "balance_after": 49,
+      "type": "deduction",
+      "description": "quick verification: Export Test LLC (us-de)",
+      "reference_id": "a1b2c3d4-0000-4000-8000-000000000008",
+      "created_at": "2026-10-28T12:00:00.000Z"
+    },
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000009",
+      "amount": 50,
+      "balance_after": 50,
+      "type": "free_replenishment",
+      "description": "Free credits for a new account",
+      "reference_id": null,
+      "created_at": "2026-10-28T12:00:00.000Z"
+    }
+  ],
+  "verification_jobs": [
+    {
+      "id": "a1b2c3d4-0000-4000-8000-000000000004",
+      "jurisdiction": "us-ny",
+      "query": {
+        "entity_name": "Export Failure LLC",
+        "jurisdiction": "us-ny",
+        "force_refresh": false,
+        "verification_level": "quick"
+      },
+      "status": "failed",
+      "credits_charged": 1,
+      "created_at": "2026-10-28T12:00:00.000Z",
+      "completed_at": "2026-10-28T12:00:30.000Z"
+    }
+  ],
+  "usage_stats": [
+    {
+      "date": "2026-10-28T00:00:00.000Z",
+      "endpoint": "/v1/verify",
+      "jurisdiction": "us-de",
+      "request_count": 1,
+      "credits_used": 1
+    },
+    {
+      "date": "2026-10-28T00:00:00.000Z",
+      "endpoint": "/v1/verify",
+      "jurisdiction": "us-ny",
+      "request_count": 1,
+      "credits_used": 1
+    }
+  ]
+}

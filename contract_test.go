@@ -34,6 +34,7 @@ func TestContractFixturesDecodeStrictly(t *testing.T) {
 		data func(v interface{}) json.RawMessage
 	}{
 		{"account.json", func() interface{} { return &Account{} }, nil},
+		{"account-data-export.json", func() interface{} { return &DataExport{} }, nil},
 		{"account-pending-email.json", func() interface{} { return &Account{} }, nil},
 		{"account-email-confirmed.json", func() interface{} { return &Account{} }, nil},
 		{"billing.json", func() interface{} { return &BillingInfo{} }, nil},

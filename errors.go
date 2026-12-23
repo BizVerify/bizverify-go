@@ -41,6 +41,10 @@ const (
 	// ErrCodeTooManyMatches (422): too many businesses match the name to identify
 	// one. Refunded. Use the full legal name.
 	ErrCodeTooManyMatches = "TOO_MANY_MATCHES"
+	// ErrCodeRecordDetailsUnavailable (422): the business has no detailed record,
+	// so a deep verification cannot be completed. Refunded. Retrying does not
+	// change the result; request "quick" instead.
+	ErrCodeRecordDetailsUnavailable = "RECORD_DETAILS_UNAVAILABLE"
 	// ErrCodeDataSourceUnavailable (503): temporarily unavailable, not charged.
 	// RetryAfter says when to try again, if known.
 	ErrCodeDataSourceUnavailable = "DATA_SOURCE_UNAVAILABLE"
@@ -67,6 +71,9 @@ const (
 	// ErrCodeUnexpectedResponse is returned when the API response does not have
 	// the shape the SDK needs (e.g. a pending verify without a job_id).
 	ErrCodeUnexpectedResponse = "UNEXPECTED_RESPONSE"
+	// ErrCodeJobFailed is the Code of a JobFailedError when the API sends no
+	// error code for the job.
+	ErrCodeJobFailed = "JOB_FAILED"
 )
 
 func (e *APIError) Error() string {
@@ -78,7 +85,7 @@ type AuthorizationError struct{ *APIError }
 
 // ValidationError is a 400 or 422: the request cannot succeed as sent, so it is
 // never retried. Check Code: a 422 can also be the outcome of a lookup
-// (ErrCodeAbsenceUnconfirmed, ErrCodeTooManyMatches).
+// (ErrCodeAbsenceUnconfirmed, ErrCodeTooManyMatches, ErrCodeRecordDetailsUnavailable).
 type ValidationError struct{ *APIError }
 
 type NotFoundError struct{ *APIError }
@@ -93,6 +100,11 @@ type RateLimitError struct {
 }
 
 // JobFailedError is returned by VerifyAndWait when the async job fails.
+//
+// Code is the job's error code, the same one a synchronous Verify answers with
+// (e.g. ErrCodeEntityNotFound, ErrCodeTooManyMatches). It is ErrCodeJobFailed
+// when the API sends none: older API versions, and jobs that failed before codes
+// were recorded.
 type JobFailedError struct {
 	*APIError
 	JobID string

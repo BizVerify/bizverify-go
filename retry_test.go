@@ -29,6 +29,7 @@ func TestIsRetryable(t *testing.T) {
 	}{
 		{"422 absence unconfirmed", 422, ErrCodeAbsenceUnconfirmed, "", false},
 		{"422 too many matches", 422, ErrCodeTooManyMatches, "", false},
+		{"422 record details unavailable", 422, ErrCodeRecordDetailsUnavailable, "", false},
 		{"422 idempotency key reused", 422, ErrCodeIdempotencyKeyReused, "", false},
 		{"409 idempotency conflict", 409, ErrCodeIdempotencyConflict, "", true},
 		{"409 other conflict", 409, "EMAIL_ALREADY_EXISTS", "", false},
@@ -69,7 +70,7 @@ func TestRetryDelay(t *testing.T) {
 }
 
 func TestUnprocessableOutcomesAreSentOnce(t *testing.T) {
-	for _, code := range []string{ErrCodeAbsenceUnconfirmed, ErrCodeTooManyMatches, ErrCodeIdempotencyKeyReused} {
+	for _, code := range []string{ErrCodeAbsenceUnconfirmed, ErrCodeTooManyMatches, ErrCodeRecordDetailsUnavailable, ErrCodeIdempotencyKeyReused} {
 		var count int64
 		client, _ := setupTestClientRetries(t, func(w http.ResponseWriter, r *http.Request) {
 			atomic.AddInt64(&count, 1)

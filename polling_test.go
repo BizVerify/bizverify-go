@@ -159,8 +159,29 @@ func TestPollPendingToFailed(t *testing.T) {
 	if jfe.CreditsRefunded == nil || !*jfe.CreditsRefunded {
 		t.Error("expected CreditsRefunded=true")
 	}
-	if jfe.Message == "" || jfe.Code != "JOB_FAILED" {
-		t.Errorf("unexpected error: %+v", jfe.APIError)
+	if want := jstr(t, fixtureJSON(t, "job-status-failed.json"), "error_code"); jfe.Message == "" || jfe.Code != want {
+		t.Errorf("want code %s, got %+v", want, jfe.APIError)
+	}
+}
+
+func TestJobFailedErrorCarriesTheJobErrorCode(t *testing.T) {
+	for _, tc := range []struct {
+		sent interface{}
+		want string
+	}{
+		{"ENTITY_NOT_FOUND", ErrCodeEntityNotFound},
+		{"RECORD_DETAILS_UNAVAILABLE", ErrCodeRecordDetailsUnavailable},
+		{"A_CODE_ADDED_LATER", "A_CODE_ADDED_LATER"},
+		{nil, ErrCodeJobFailed},
+	} {
+		client, _ := setupTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, 200, map[string]interface{}{"status": "failed", "error": "m", "error_code": tc.sent})
+		})
+		_, err := pollUntilComplete(context.Background(), client.client, asyncVerifyResp(t), nil)
+		var jfe *JobFailedError
+		if !errors.As(err, &jfe) || jfe.Code != tc.want {
+			t.Errorf("error_code %v: want %s, got %v", tc.sent, tc.want, err)
+		}
 	}
 }
 
@@ -177,6 +198,9 @@ func TestPollFailedLegacyShape(t *testing.T) {
 	}
 	if jfe.CreditsRefunded != nil {
 		t.Error("legacy failure has no credits_refunded")
+	}
+	if jfe.Code != "JOB_FAILED" {
+		t.Errorf("legacy failure has no code: want JOB_FAILED, got %s", jfe.Code)
 	}
 }
 
