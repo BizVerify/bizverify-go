@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.4.0 — 2026-12-23
+## 0.4.0 — 2026-12-27
 
 ### Added
 - `SearchResponse.JurisdictionsIncomplete`: jurisdictions where more businesses match the name than
